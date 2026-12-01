@@ -1,0 +1,53 @@
+
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: #f8fafc;
+}
+
+.login-placeholder {
+  width: 100%;
+  max-width: 420px;
+  padding: 40px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+}
+
+.brand {
+  margin-bottom: 40px;
+
+  h1 {
+    margin: 0;
+    color: #0f172a;
+    font-size: 24px;
+    font-weight: 700;
+  }
+
+  p {
+    margin-top: 8px;
+    color: #64748b;
+    font-size: 14px;
+  }
+}
+
+.content {
+  h2 {
+    margin: 0 0 12px;
+    color: #0f172a;
+    font-size: 22px;
+  }
+
+  p {
+    color: #64748b;
+    line-height: 1.6;
+  }
+}

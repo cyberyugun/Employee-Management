@@ -1,0 +1,39 @@
+
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.employee-page {
+  min-height: 100vh;
+  padding: 32px;
+  background: #f8fafc;
+}
+
+.page-header {
+  margin-bottom: 28px;
+
+  h1 {
+    margin: 0;
+    color: #0f172a;
+    font-size: 28px;
+    font-weight: 700;
+  }
+
+  p {
+    margin-top: 8px;
+    color: #64748b;
+    font-size: 14px;
+  }
+}
+
+.page-content {
+  padding: 24px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+
+  p {
+    color: #64748b;
+  }
+}
