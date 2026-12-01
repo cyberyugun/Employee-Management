@@ -1,0 +1,73 @@
+<section class="detail-page">
+  <div class="detail-heading">
+    <div>
+      <button class="back-link" type="button" (click)="backToList()"><span aria-hidden="true">←</span> Back to employees</button>
+      <span class="page-eyebrow">EMPLOYEE DIRECTORY</span>
+      <h1>Employee details</h1>
+      <p>Review the employee profile and employment information.</p>
+    </div>
+    <button class="ok-button" type="button" (click)="backToList()">OK <span aria-hidden="true">✓</span></button>
+  </div>
+
+  @if (isLoading()) {
+    <div class="detail-state"><span class="loading-spinner"></span><strong>Loading employee details...</strong></div>
+  } @else if (employee(); as record) {
+    <article class="profile-card">
+      <header class="profile-card__header">
+        <div class="profile-identity">
+          <div class="profile-avatar">{{ record.firstName.charAt(0) }}{{ record.lastName.charAt(0) }}</div>
+          <div>
+            <span class="profile-identity__eyebrow">EMPLOYEE PROFILE</span>
+            <h2>{{ record.firstName }} {{ record.lastName }}</h2>
+            <p>{{ record.username }} <span aria-hidden="true">·</span> {{ record.id }}</p>
+          </div>
+        </div>
+        <span
+          class="status-badge"
+          [class.status-badge--active]="record.status === 'Active'"
+          [class.status-badge--inactive]="record.status === 'Inactive'"
+          [class.status-badge--leave]="record.status === 'On Leave'"
+        >{{ record.status }}</span>
+      </header>
+
+      <section class="detail-section">
+        <div class="detail-section__heading"><span>01</span><div><h3>Personal information</h3><p>Identity and contact details</p></div></div>
+        <div class="detail-grid">
+          <div class="detail-field"><span>Username</span><strong>{{ record.username }}</strong></div>
+          <div class="detail-field"><span>Full name</span><strong>{{ record.firstName }} {{ record.lastName }}</strong></div>
+          <div class="detail-field"><span>Email address</span><strong>{{ record.email }}</strong></div>
+          <div class="detail-field"><span>Birth date</span><strong>{{ formatDate(record.birthDate) }}</strong></div>
+        </div>
+      </section>
+
+      <section class="detail-section">
+        <div class="detail-section__heading"><span>02</span><div><h3>Employment information</h3><p>Department and compensation</p></div></div>
+        <div class="detail-grid">
+          <div class="detail-field"><span>Employee group</span><strong>{{ record.group }}</strong></div>
+          <div class="detail-field"><span>Employment status</span><strong>{{ record.status }}</strong></div>
+          <div class="detail-field detail-field--salary"><span>Basic salary</span><strong>{{ formatCurrency(record.basicSalary) }}</strong></div>
+        </div>
+      </section>
+
+      <section class="detail-section detail-section--last">
+        <div class="detail-section__heading"><span>03</span><div><h3>Record information</h3><p>Employee description timestamp</p></div></div>
+        <div class="detail-grid">
+          <div class="detail-field"><span>Description date &amp; time</span><strong>{{ formatDate(record.description, true) }}</strong></div>
+          <div class="detail-field"><span>Employee ID</span><strong>{{ record.id }}</strong></div>
+        </div>
+      </section>
+
+      <footer class="profile-card__footer">
+        <span>Employee Management System</span>
+        <button class="ok-button" type="button" (click)="backToList()">OK <span aria-hidden="true">✓</span></button>
+      </footer>
+    </article>
+  } @else {
+    <div class="detail-state detail-state--error" role="alert">
+      <span class="not-found-icon">!</span>
+      <strong>Employee not found</strong>
+      <p>{{ errorMessage() }}</p>
+      <button class="ok-button" type="button" (click)="backToList()">Return to employee list</button>
+    </div>
+  }
+</section>

@@ -1,0 +1,54 @@
+<section class="filter-panel" aria-label="Employee filters">
+  <div class="filter-panel__heading">
+    <div>
+      <span class="filter-panel__eyebrow">FIND EMPLOYEES</span>
+      <h2>Search &amp; filter</h2>
+    </div>
+    <button class="reset-button" type="button" (click)="resetFilters.emit()">Reset filters</button>
+  </div>
+
+  <div class="filter-grid">
+    <label class="filter-field">
+      <span>Name or username</span>
+      <input
+        type="search"
+        [value]="nameFilter"
+        placeholder="e.g. Aditya or employee001"
+        autocomplete="off"
+        (input)="nameFilterChange.emit($any($event.target).value)"
+      />
+    </label>
+
+    <label class="filter-field">
+      <span>Email address</span>
+      <input
+        type="search"
+        [value]="emailFilter"
+        placeholder="e.g. name@company.test"
+        autocomplete="off"
+        (input)="emailFilterChange.emit($any($event.target).value)"
+      />
+    </label>
+
+    <label class="filter-field">
+      <span>Department / group</span>
+      <select [value]="groupFilter" (change)="groupFilterChange.emit($any($event.target).value)">
+        <option value="">All groups</option>
+        @for (group of groups; track group) {
+          <option [value]="group">{{ group }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="filter-field">
+      <span>Employment status</span>
+      <select [value]="statusFilter" (change)="statusFilterChange.emit($any($event.target).value)">
+        <option value="">All statuses</option>
+        @for (status of statuses; track status) {
+          <option [value]="status">{{ status }}</option>
+        }
+      </select>
+    </label>
+  </div>
+  <p class="filter-panel__hint">All selected filters are applied together (AND condition).</p>
+</section>

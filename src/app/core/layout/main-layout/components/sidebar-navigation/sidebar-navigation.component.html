@@ -1,0 +1,78 @@
+
+<aside class="sidebar">
+
+  <!-- Application Branding -->
+  <a
+    class="brand"
+    routerLink="/employees"
+    aria-label="Employee Management home"
+  >
+    <span class="brand__mark">EM</span>
+
+    <span class="brand__content">
+      <strong>Employee</strong>
+      <span>Management</span>
+    </span>
+  </a>
+
+  <div class="sidebar__divider"></div>
+
+  <!-- Navigation Section -->
+  <span class="sidebar__section-label">
+    WORKSPACE
+  </span>
+
+  <nav
+    class="primary-nav"
+    aria-label="Primary navigation"
+  >
+
+    <a
+      routerLink="/employees"
+      routerLinkActive="nav-link--active"
+      ariaCurrentWhenActive="page"
+      class="nav-link"
+    >
+      <svg
+        class="nav-link__icon"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <rect x="3" y="4" width="18" height="16" rx="2"/>
+        <path d="M3 9h18"/>
+        <path d="M9 9v11"/>
+        <path d="M13 13h4"/>
+        <path d="M13 16h4"/>
+      </svg>
+
+      <span class="nav-link__label">
+        Employees
+      </span>
+
+      <span class="nav-link__arrow" aria-hidden="true">
+        ›
+      </span>
+    </a>
+
+  </nav>
+
+  <!-- Sidebar Footer -->
+  <div class="sidebar__footer">
+
+    <div class="sidebar__footer-icon">
+      EM
+    </div>
+
+    <div class="sidebar__footer-content">
+      <strong>Management</strong>
+      <span>Employee Workspace</span>
+    </div>
+
+  </div>
+
+</aside>

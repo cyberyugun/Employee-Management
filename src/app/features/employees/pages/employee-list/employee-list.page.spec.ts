@@ -1,13 +1,6 @@
-
 import { TestBed } from '@angular/core/testing';
-
+import { provideRouter, Router } from '@angular/router';
 import {
-  provideRouter,
-  Router,
-} from '@angular/router';
-
-import {
-  afterEach,
   beforeEach,
   describe,
   expect,
@@ -15,136 +8,125 @@ import {
   vi,
 } from 'vitest';
 
-import {
-  AUTH_SESSION_DURATION_MS,
-  AUTH_SESSION_STORAGE_KEY,
-  AUTH_SESSION_VERSION,
-} from '../../../../core/auth/auth.constants';
-
-import { AuthService } from
-  '../../../../core/auth/auth.service';
-
+import { EmployeeService } from '../../application/employee.service';
+import { createEmployeeSeed } from '../../data-access/employee.seed';
+import type { Employee } from '../../domain/models/employee.model';
 import { EmployeeListPage } from './employee-list.page';
 
 describe('EmployeeListPage', () => {
-  let fixture: ReturnType<
-    typeof TestBed.createComponent<EmployeeListPage>
-  >;
-
-  let component: EmployeeListPage;
-
-  let authService: AuthService;
-
+  let employees: Employee[];
+  let employeeService: {
+    getEmployees: ReturnType<typeof vi.fn>;
+    deleteEmployee: ReturnType<typeof vi.fn>;
+  };
   let router: Router;
 
-  let storage: Storage;
-
   beforeEach(async () => {
-    storage = window.sessionStorage;
-
-    storage.setItem(
-      AUTH_SESSION_STORAGE_KEY,
-      JSON.stringify({
-        version: AUTH_SESSION_VERSION,
-        expiresAt: Date.now() + AUTH_SESSION_DURATION_MS,
-      }),
-    );
+    employees = createEmployeeSeed();
+    employeeService = {
+      getEmployees: vi.fn().mockResolvedValue(employees),
+      deleteEmployee: vi.fn().mockResolvedValue(true),
+    };
 
     await TestBed.configureTestingModule({
-      imports: [
-        EmployeeListPage,
-      ],
-
+      imports: [EmployeeListPage],
       providers: [
         provideRouter([]),
+        { provide: EmployeeService, useValue: employeeService },
       ],
     }).compileComponents();
 
-    authService = TestBed.inject(AuthService);
-
     router = TestBed.inject(Router);
+    vi.spyOn(router, 'navigate').mockResolvedValue(true);
+  });
 
-    vi.spyOn(router, 'navigateByUrl')
-      .mockResolvedValue(true);
-
-    fixture = TestBed.createComponent(EmployeeListPage);
-
-    component = fixture.componentInstance;
-
+  it('should create the employee list page and load 120 employees', async () => {
+    const fixture = TestBed.createComponent(EmployeeListPage);
     fixture.detectChanges();
-  });
-
-  afterEach(() => {
-    authService.logout();
-
-    storage.removeItem(AUTH_SESSION_STORAGE_KEY);
-  });
-
-  it('should create the employee list page', () => {
-    expect(component).toBeTruthy();
-  });
-
-  it('should display the authenticated user', () => {
-    const compiled = fixture.nativeElement as HTMLElement;
-
-    expect(compiled.textContent).toContain(
-      'System Administrator',
-    );
-
-    expect(compiled.textContent).toContain(
-      'Administrator',
-    );
-  });
-
-  it('should open the logout confirmation dialog', () => {
-    component.requestLogout();
-
+    await fixture.whenStable();
     fixture.detectChanges();
 
-    const dialog = (
-      fixture.nativeElement as HTMLElement
-    ).querySelector('[role="dialog"]');
-
-    expect(dialog).not.toBeNull();
-
-    expect(authService.isAuthenticated()).toBe(true);
+    expect(fixture.componentInstance).toBeTruthy();
+    expect(fixture.componentInstance.totalEmployees()).toBe(120);
+    expect(fixture.nativeElement.textContent).toContain('Employee directory');
   });
 
-  it('should close the confirmation dialog when cancelled', () => {
-    component.requestLogout();
-
-    component.cancelLogout();
-
+  it('should show ten records by default', async () => {
+    const fixture = TestBed.createComponent(EmployeeListPage);
+    fixture.detectChanges();
+    await fixture.whenStable();
     fixture.detectChanges();
 
-    const dialog = (
-      fixture.nativeElement as HTMLElement
-    ).querySelector('[role="dialog"]');
-
-    expect(dialog).toBeNull();
-
-    expect(authService.isAuthenticated()).toBe(true);
+    expect(fixture.componentInstance.pagedEmployees()).toHaveLength(10);
   });
 
-  it('should clear the session and redirect after confirmed logout', async () => {
-    component.requestLogout();
-
-    component.confirmLogout();
-
+  it('should apply name and email filters together using AND', async () => {
+    const fixture = TestBed.createComponent(EmployeeListPage);
     fixture.detectChanges();
-
     await fixture.whenStable();
 
-    expect(authService.isAuthenticated()).toBe(false);
+    const component = fixture.componentInstance;
+    component.updateNameFilter('Aditya');
+    component.updateEmailFilter('employee001@company.test');
 
-    expect(authService.currentUser()).toBeNull();
+    expect(component.filteredEmployees()).toHaveLength(1);
+    expect(component.filteredEmployees()[0].username).toBe('employee001');
+  });
 
-    expect(
-      storage.getItem(AUTH_SESSION_STORAGE_KEY),
-    ).toBeNull();
+  it('should update sort direction when the same column is selected', async () => {
+    const fixture = TestBed.createComponent(EmployeeListPage);
+    fixture.detectChanges();
+    await fixture.whenStable();
 
-    expect(router.navigateByUrl).toHaveBeenCalledWith(
-      '/login',
+    const component = fixture.componentInstance;
+    expect(component.sortDirection()).toBe('asc');
+    component.requestSort('firstName');
+    expect(component.sortDirection()).toBe('desc');
+  });
+
+  it('should display a yellow notification for the dummy edit action', async () => {
+    const fixture = TestBed.createComponent(EmployeeListPage);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const component = fixture.componentInstance;
+    component.showEditNotice(employees[0]);
+
+    expect(component.toastType()).toBe('warning');
+    expect(component.toastMessage()).toContain('Edit action selected');
+  });
+
+  it('should display a red notification for the dummy delete action', async () => {
+    const fixture = TestBed.createComponent(EmployeeListPage);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const component = fixture.componentInstance;
+    component.requestDelete(employees[0]);
+
+    expect(component.toastType()).toBe('danger');
+    expect(component.toastMessage()).toContain('Delete action selected');
+    expect(employeeService.deleteEmployee).not.toHaveBeenCalled();
+  });
+
+  it('should preserve current list filters when opening an employee detail', async () => {
+    const fixture = TestBed.createComponent(EmployeeListPage);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const component = fixture.componentInstance;
+    component.updateNameFilter('Aditya');
+    component.updateEmailFilter('company.test');
+    component.openDetail(employees[0]);
+
+    expect(router.navigate).toHaveBeenLastCalledWith(
+      ['/employees', employees[0].id],
+      expect.objectContaining({
+        queryParams: expect.objectContaining({
+          name: 'Aditya',
+          email: 'company.test',
+        }),
+      }),
     );
   });
 });

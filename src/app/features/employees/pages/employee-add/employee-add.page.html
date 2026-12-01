@@ -1,0 +1,107 @@
+<section class="form-page">
+  <div class="page-heading">
+    <div>
+      <button class="back-link" type="button" (click)="cancel()"><span aria-hidden="true">←</span> Back to employees</button>
+      <span class="page-eyebrow">EMPLOYEE DIRECTORY</span>
+      <h1>Add employee</h1>
+      <p>Enter the employee information below. All fields are required.</p>
+    </div>
+  </div>
+
+  <form class="employee-form" [formGroup]="employeeForm" (ngSubmit)="onSubmit()" novalidate>
+    <section class="form-section">
+      <div class="form-section__heading">
+        <span class="section-number">01</span>
+        <div><h2>Personal information</h2><p>Basic identity and contact details.</p></div>
+      </div>
+
+      <div class="form-grid">
+        <label class="form-field" [class.form-field--invalid]="isInvalid('username')">
+          <span>Username <i>*</i></span>
+          <input type="text" formControlName="username" placeholder="e.g. aditya.pratama" autocomplete="off" (input)="clearFieldError('username')" />
+          @if (isInvalid('username')) { <small>{{ fieldError('username') }}</small> }
+        </label>
+
+        <label class="form-field" [class.form-field--invalid]="isInvalid('email')">
+          <span>Email address <i>*</i></span>
+          <input type="email" formControlName="email" placeholder="name@company.com" autocomplete="email" (input)="clearFieldError('email')" />
+          @if (isInvalid('email')) { <small>{{ fieldError('email') }}</small> }
+        </label>
+
+        <label class="form-field" [class.form-field--invalid]="isInvalid('firstName')">
+          <span>First name <i>*</i></span>
+          <input type="text" formControlName="firstName" placeholder="Enter first name" autocomplete="given-name" (input)="clearFieldError('firstName')" />
+          @if (isInvalid('firstName')) { <small>{{ fieldError('firstName') }}</small> }
+        </label>
+
+        <label class="form-field" [class.form-field--invalid]="isInvalid('lastName')">
+          <span>Last name <i>*</i></span>
+          <input type="text" formControlName="lastName" placeholder="Enter last name" autocomplete="family-name" (input)="clearFieldError('lastName')" />
+          @if (isInvalid('lastName')) { <small>{{ fieldError('lastName') }}</small> }
+        </label>
+
+        <label class="form-field" [class.form-field--invalid]="isInvalid('birthDate')">
+          <span>Birth date <i>*</i></span>
+          <input type="datetime-local" formControlName="birthDate" [max]="maxBirthDateTime" (input)="clearFieldError('birthDate')" />
+          <small class="field-hint">Birth date cannot be later than today.</small>
+          @if (isInvalid('birthDate')) { <small>{{ fieldError('birthDate') }}</small> }
+        </label>
+      </div>
+    </section>
+
+    <section class="form-section">
+      <div class="form-section__heading">
+        <span class="section-number">02</span>
+        <div><h2>Employment information</h2><p>Department, status, and compensation.</p></div>
+      </div>
+
+      <div class="form-grid">
+        <label class="form-field" [class.form-field--invalid]="isInvalid('basicSalary')">
+          <span>Basic salary (IDR) <i>*</i></span>
+          <div class="salary-input"><span>Rp</span><input type="number" min="0" step="1000" formControlName="basicSalary" placeholder="7500000" (input)="clearFieldError('basicSalary')" /></div>
+          @if (isInvalid('basicSalary')) { <small>{{ fieldError('basicSalary') }}</small> }
+        </label>
+
+        <label class="form-field" [class.form-field--invalid]="isInvalid('status')">
+          <span>Employment status <i>*</i></span>
+          <select formControlName="status" (change)="clearFieldError('status')">
+            <option value="">Select status</option>
+            @for (status of statuses; track status) { <option [value]="status">{{ status }}</option> }
+          </select>
+          @if (isInvalid('status')) { <small>{{ fieldError('status') }}</small> }
+        </label>
+
+        <div class="form-field" [class.form-field--invalid]="isInvalid('group')">
+          <label for="group-search">Employee group <i>*</i></label>
+          <input id="group-search" type="search" [value]="groupSearch()" (input)="setGroupSearch($any($event.target).value)" placeholder="Search group..." autocomplete="off" />
+          <select formControlName="group" aria-label="Select employee group" (change)="clearFieldError('group')">
+            <option value="">Select group</option>
+            @for (group of filteredGroups(); track group) { <option [value]="group">{{ group }}</option> }
+          </select>
+          @if (filteredGroups().length === 0) { <small>No group matches your search.</small> }
+          @if (isInvalid('group')) { <small>{{ fieldError('group') }}</small> }
+        </div>
+
+        <label class="form-field" [class.form-field--invalid]="isInvalid('description')">
+          <span>Description date &amp; time <i>*</i></span>
+          <input type="datetime-local" formControlName="description" (input)="clearFieldError('description')" />
+          @if (isInvalid('description')) { <small>{{ fieldError('description') }}</small> }
+        </label>
+      </div>
+    </section>
+
+    @if (errorMessage()) {
+      <div class="form-alert" role="alert"><span aria-hidden="true">!</span>{{ errorMessage() }}</div>
+    }
+
+    <div class="form-actions">
+      <p><i>*</i> Required fields</p>
+      <div>
+        <button class="cancel-button" type="button" (click)="cancel()">Cancel</button>
+        <button class="save-button" type="submit" [disabled]="isSaving()">
+          @if (isSaving()) { <span class="button-spinner"></span> Saving... } @else { Save employee <span aria-hidden="true">→</span> }
+        </button>
+      </div>
+    </div>
+  </form>
+</section>

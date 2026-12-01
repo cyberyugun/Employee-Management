@@ -31,8 +31,8 @@ import { AuthService } from './auth.service';
 import { LoginPage } from
   '../../features/auth/pages/login/login.page';
 
-import { EmployeeListPage } from
-  '../../features/employees/pages/employee-list/employee-list.page';
+import { MainLayoutPage } from
+  '../layout/main-layout/main-layout.page';
 
 describe('Authentication Routing Integration', () => {
   let storage: Storage;
@@ -112,7 +112,7 @@ describe('Authentication Routing Integration', () => {
 
     await harness.navigateByUrl(
       '/login',
-      EmployeeListPage,
+      MainLayoutPage,
     );
 
     expect(router.url).toBe('/employees');
@@ -133,7 +133,7 @@ describe('Authentication Routing Integration', () => {
 
     await harness.navigateByUrl(
       '/employees',
-      EmployeeListPage,
+      MainLayoutPage,
     );
 
     expect(router.url).toBe('/employees');
@@ -189,7 +189,7 @@ describe('Authentication Routing Integration', () => {
 
     await harness.navigateByUrl(
       '/employees',
-      EmployeeListPage,
+      MainLayoutPage,
     );
 
     authService = TestBed.inject(AuthService);

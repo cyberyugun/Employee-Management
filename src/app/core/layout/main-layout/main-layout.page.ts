@@ -1,46 +1,45 @@
-
 import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
+  signal,
 } from '@angular/core';
-
-import {
-  RouterLink,
-  RouterLinkActive,
-  RouterOutlet,
-} from '@angular/router';
+import { Router, RouterOutlet } from '@angular/router';
 
 import { AuthService } from '../../auth/auth.service';
+import { SidebarNavigationComponent } from
+  './components/sidebar-navigation/sidebar-navigation.component';
 
 @Component({
   selector: 'app-main-layout',
   standalone: true,
   imports: [
-    RouterLink,
-    RouterLinkActive,
     RouterOutlet,
+    SidebarNavigationComponent,
   ],
   templateUrl: './main-layout.page.html',
   styleUrl: './main-layout.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MainLayoutPage {
-
   private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
 
-  /**
-   * Reactive authenticated user.
-   */
   readonly currentUser = this.authService.currentUser;
+  readonly isLogoutDialogOpen = signal(false);
 
-  /**
-   * Generate user initials for avatar.
-   */
+  constructor() {
+    effect(() => {
+      if (this.currentUser() === null) {
+        void this.router.navigateByUrl('/login');
+      }
+    });
+  }
+
   readonly userInitials = computed(() => {
-    const displayName =
-      this.currentUser()?.displayName.trim() ?? '';
+    const displayName = this.currentUser()?.displayName.trim() ?? '';
 
     if (!displayName) {
       return 'AD';
@@ -54,4 +53,17 @@ export class MainLayoutPage {
       .join('')
       .toUpperCase();
   });
+
+  requestLogout(): void {
+    this.isLogoutDialogOpen.set(true);
+  }
+
+  cancelLogout(): void {
+    this.isLogoutDialogOpen.set(false);
+  }
+
+  confirmLogout(): void {
+    this.isLogoutDialogOpen.set(false);
+    this.authService.logout();
+  }
 }

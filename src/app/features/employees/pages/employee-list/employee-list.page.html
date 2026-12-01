@@ -1,149 +1,109 @@
-
-<main class="employee-page">
-
-  <!-- Application Header -->
-  <header class="app-header">
-
-    <div class="brand">
-
-      <div class="brand__logo">
-        EM
-      </div>
-
-      <div class="brand__information">
-        <strong>Employee Management</strong>
-        <span>Management Workspace</span>
-      </div>
-
+<section class="employee-page">
+  <div class="page-heading">
+    <div>
+      <span class="page-heading__eyebrow">PEOPLE OPERATIONS</span>
+      <h1>Employees</h1>
+      <p>Manage employee records, teams, and workforce information.</p>
     </div>
+    <button class="primary-button" type="button" (click)="navigateToAdd()">
+      <span aria-hidden="true">＋</span>
+      Add employee
+    </button>
+  </div>
 
-    <!-- User Information -->
-    <div class="user-menu">
-
-      @if (currentUser(); as user) {
-
-        <div class="user-information">
-
-          <div class="user-avatar">
-            {{ user.displayName.charAt(0) }}
-          </div>
-
-          <div class="user-information__details">
-            <strong>{{ user.displayName }}</strong>
-            <span>{{ user.role }}</span>
-          </div>
-
-        </div>
-
-      }
-
-      <button
-        type="button"
-        class="logout-button"
-        (click)="requestLogout()"
-      >
-        <span class="logout-button__icon">↗</span>
-        <span>Sign out</span>
-      </button>
-
-    </div>
-
-  </header>
-
-
-  <!-- Main Content -->
-  <section class="workspace-content">
-
-    <div class="welcome-section">
-
-      <span class="welcome-section__eyebrow">
-        MANAGEMENT WORKSPACE
-      </span>
-
-      <h1>
-        Welcome back,
-        {{ currentUser()?.displayName ?? 'Administrator' }}.
-      </h1>
-
-      <p>
-        Your employee management workspace is ready.
-      </p>
-
-    </div>
-
-    <div class="workspace-placeholder">
-
-      <div class="workspace-placeholder__icon">
-        EM
-      </div>
-
-      <h2>Employee Workspace</h2>
-
-      <p>
-        Employee management features will be
-        implemented in the next development phase.
-      </p>
-
-    </div>
-
+  <section class="summary-grid" aria-label="Employee summary">
+    <article class="summary-card">
+      <div class="summary-card__icon summary-card__icon--blue">♙</div>
+      <div><span>Total employees</span><strong>{{ totalEmployees() }}</strong><small>Employee records</small></div>
+    </article>
+    <article class="summary-card">
+      <div class="summary-card__icon summary-card__icon--green">✓</div>
+      <div><span>Active employees</span><strong>{{ activeEmployees() }}</strong><small>Currently active</small></div>
+    </article>
+    <article class="summary-card">
+      <div class="summary-card__icon summary-card__icon--purple">▦</div>
+      <div><span>Departments</span><strong>{{ totalGroups() }}</strong><small>Employee groups</small></div>
+    </article>
   </section>
 
+  <app-employee-filters
+    [nameFilter]="nameFilter()"
+    [emailFilter]="emailFilter()"
+    [groupFilter]="groupFilter()"
+    [statusFilter]="statusFilter()"
+    [groups]="groups"
+    [statuses]="statuses"
+    (nameFilterChange)="updateNameFilter($event)"
+    (emailFilterChange)="updateEmailFilter($event)"
+    (groupFilterChange)="updateGroupFilter($event)"
+    (statusFilterChange)="updateStatusFilter($event)"
+    (resetFilters)="resetFilters()"
+  />
 
-  <!-- Logout Confirmation Dialog -->
-  @if (isLogoutDialogOpen()) {
-
-    <div
-      class="dialog-backdrop"
-      (click)="cancelLogout()"
-    >
-
-      <section
-        class="confirmation-dialog"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="logout-dialog-title"
-        aria-describedby="logout-dialog-description"
-        tabindex="-1"
-        (click)="$event.stopPropagation()"
-        (keydown.escape)="cancelLogout()"
-      >
-
-        <div class="confirmation-dialog__icon">
-          ↗
-        </div>
-
-        <h2 id="logout-dialog-title">
-          Sign out?
-        </h2>
-
-        <p id="logout-dialog-description">
-          Are you sure you want to end your current session?
-        </p>
-
-        <div class="confirmation-dialog__actions">
-
-          <button
-            type="button"
-            class="cancel-button"
-            (click)="cancelLogout()"
-          >
-            Cancel
-          </button>
-
-          <button
-            type="button"
-            class="confirm-button"
-            (click)="confirmLogout()"
-          >
-            Sign out
-          </button>
-
-        </div>
-
-      </section>
-
+  <section class="records-panel">
+    <div class="records-panel__heading">
+      <div>
+        <h2>Employee directory</h2>
+        <p>Browse and manage your employee information.</p>
+      </div>
+      <span class="record-count">{{ filteredEmployees().length }} records</span>
     </div>
 
-  }
+    @if (isLoading()) {
+      <div class="state-message"><span class="loading-spinner"></span><strong>Loading employees...</strong></div>
+    } @else if (loadError()) {
+      <div class="state-message state-message--error" role="alert">
+        <strong>Unable to load employee data</strong>
+        <span>{{ loadError() }}</span>
+        <button type="button" class="secondary-button" (click)="loadEmployees()">Try again</button>
+      </div>
+    } @else {
+      <app-employee-table
+        [employees]="pagedEmployees()"
+        [sortKey]="sortKey()"
+        [sortDirection]="sortDirection()"
+        (sortRequested)="requestSort($event)"
+        (viewRequested)="openDetail($event)"
+        (editRequested)="showEditNotice($event)"
+        (deleteRequested)="requestDelete($event)"
+      />
 
-</main>
+      <div class="table-footer">
+        <div class="page-size-control">
+          <label for="page-size">Rows per page</label>
+          <select id="page-size" [value]="pageSize()" (change)="changePageSize($any($event.target).value)">
+            @for (size of pageSizeOptions; track size) {
+              <option [value]="size">{{ size }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="pagination-summary">
+          Showing <strong>{{ firstVisibleRecord() }}–{{ lastVisibleRecord() }}</strong> of <strong>{{ filteredEmployees().length }}</strong>
+        </div>
+
+        <div class="pagination-controls" aria-label="Employee list pagination">
+          <button type="button" aria-label="Previous page" [disabled]="currentPage() <= 1" (click)="goToPage(currentPage() - 1)">‹</button>
+          <span>Page <strong>{{ currentPage() }}</strong> of <strong>{{ totalPages() }}</strong></span>
+          <button type="button" aria-label="Next page" [disabled]="currentPage() >= totalPages()" (click)="goToPage(currentPage() + 1)">›</button>
+        </div>
+      </div>
+    }
+  </section>
+</section>
+
+@if (toastMessage()) {
+  <div
+    class="toast"
+    [class.toast--success]="toastType() === 'success'"
+    [class.toast--warning]="toastType() === 'warning'"
+    [class.toast--danger]="toastType() === 'danger'"
+    role="status"
+    aria-live="polite"
+  >
+    <span class="toast__mark" aria-hidden="true">{{ toastType() === 'success' ? '✓' : toastType() === 'warning' ? '!' : '×' }}</span>
+    <span>{{ toastMessage() }}</span>
+    <button type="button" aria-label="Dismiss notification" (click)="toastMessage.set('')">×</button>
+  </div>
+}
+

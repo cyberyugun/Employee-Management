@@ -1,0 +1,59 @@
+<div class="table-scroll">
+  <table class="employee-table">
+    <thead>
+      <tr>
+        <th scope="col" class="employee-column">
+          <button type="button" class="sort-button" (click)="sortRequested.emit('firstName')">Employee <span>{{ sortLabel('firstName') }}</span></button>
+        </th>
+        <th scope="col"><button type="button" class="sort-button" (click)="sortRequested.emit('username')">Username <span>{{ sortLabel('username') }}</span></button></th>
+        <th scope="col"><button type="button" class="sort-button" (click)="sortRequested.emit('email')">Email <span>{{ sortLabel('email') }}</span></button></th>
+        <th scope="col"><button type="button" class="sort-button" (click)="sortRequested.emit('group')">Group <span>{{ sortLabel('group') }}</span></button></th>
+        <th scope="col"><button type="button" class="sort-button" (click)="sortRequested.emit('status')">Status <span>{{ sortLabel('status') }}</span></button></th>
+        <th scope="col" class="salary-column"><button type="button" class="sort-button" (click)="sortRequested.emit('basicSalary')">Basic salary <span>{{ sortLabel('basicSalary') }}</span></button></th>
+        <th scope="col" class="actions-column">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (employee of employees; track employee.id) {
+        <tr>
+          <td>
+            <div class="employee-cell">
+              <span class="employee-avatar">{{ employee.firstName.charAt(0) }}{{ employee.lastName.charAt(0) }}</span>
+              <span class="employee-cell__text">
+                <strong>{{ employee.firstName }} {{ employee.lastName }}</strong>
+                <small>{{ employee.id }}</small>
+              </span>
+            </div>
+          </td>
+          <td class="muted-cell">{{ employee.username }}</td>
+          <td class="email-cell">{{ employee.email }}</td>
+          <td><span class="group-pill">{{ employee.group }}</span></td>
+          <td>
+            <span
+              class="status-badge"
+              [class.status-badge--active]="employee.status === 'Active'"
+              [class.status-badge--inactive]="employee.status === 'Inactive'"
+              [class.status-badge--leave]="employee.status === 'On Leave'"
+            >{{ employee.status }}</span>
+          </td>
+          <td class="salary-cell">{{ formatCurrency(employee.basicSalary) }}</td>
+          <td>
+            <div class="row-actions">
+              <button class="action-button action-button--view" type="button" title="View employee" aria-label="View employee" (click)="viewRequested.emit(employee)">View</button>
+              <button class="action-button action-button--edit" type="button" title="Edit employee" aria-label="Edit employee" (click)="editRequested.emit(employee)">Edit</button>
+              <button class="action-button action-button--delete" type="button" title="Delete employee" aria-label="Delete employee" (click)="deleteRequested.emit(employee)">Delete</button>
+            </div>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="7" class="empty-cell">
+            <span class="empty-cell__icon">⌕</span>
+            <strong>No employees found</strong>
+            <small>Try adjusting your search criteria or filters.</small>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

@@ -1,150 +1,62 @@
-
 <div class="app-shell">
+  <app-sidebar-navigation />
 
-  <!-- Sidebar -->
-  <aside class="sidebar">
-
-    <a
-      class="brand"
-      routerLink="/employees"
-      aria-label="Employee Management home"
-    >
-      <span class="brand__mark">EM</span>
-
-      <span class="brand__content">
-        <strong>Employee</strong>
-        <span>Management</span>
-      </span>
-    </a>
-
-    <div class="sidebar__divider"></div>
-
-    <span class="sidebar__section-label">
-      WORKSPACE
-    </span>
-
-    <nav
-      class="primary-nav"
-      aria-label="Primary navigation"
-    >
-
-      <a
-        routerLink="/employees"
-        routerLinkActive="nav-link--active"
-        [routerLinkActiveOptions]="{ exact: true }"
-        ariaCurrentWhenActive="page"
-        class="nav-link"
-      >
-        <span class="nav-link__icon" aria-hidden="true">
-          ▦
-        </span>
-
-        <span class="nav-link__label">
-          Employees
-        </span>
-
-        <span class="nav-link__arrow" aria-hidden="true">
-          ›
-        </span>
-      </a>
-
-    </nav>
-
-    <div class="sidebar__footer">
-
-      <div class="sidebar__footer-icon">
-        EM
-      </div>
-
-      <div class="sidebar__footer-content">
-        <strong>Management</strong>
-        <span>Employee Workspace</span>
-      </div>
-
-    </div>
-
-  </aside>
-
-
-  <!-- Main Application -->
   <div class="app-main">
-
-    <!-- Topbar -->
     <header class="topbar">
-
       <div class="topbar__heading">
-
-        <span class="topbar__eyebrow">
-          EMPLOYEE MANAGEMENT
-        </span>
-
-        <h1>Workspace</h1>
-
+        <span class="topbar__eyebrow">EMPLOYEE MANAGEMENT</span>
+        <h1>Management Workspace</h1>
       </div>
 
-
-      <!-- Authenticated User -->
-      <div class="user-profile">
-
+      <div class="topbar__actions">
         @if (currentUser(); as user) {
-
-          <div class="user-profile__avatar">
-            {{ userInitials() }}
+          <div class="user-profile">
+            <div class="user-profile__avatar">{{ userInitials() }}</div>
+            <div class="user-profile__details">
+              <strong>{{ user.displayName }}</strong>
+              <span>{{ user.role }}</span>
+            </div>
           </div>
-
-          <div class="user-profile__details">
-
-            <strong>
-              {{ user.displayName }}
-            </strong>
-
-            <span>
-              {{ user.role }}
-            </span>
-
-          </div>
-
-        } @else {
-
-          <div class="user-profile__avatar">
-            AD
-          </div>
-
-          <div class="user-profile__details">
-            <strong>Administrator</strong>
-            <span>Guest</span>
-          </div>
-
         }
 
+        <button class="logout-button" type="button" (click)="requestLogout()">
+          <span aria-hidden="true">↗</span>
+          <span>Sign out</span>
+        </button>
       </div>
-
     </header>
 
-
-    <!-- Routed Page Content -->
     <main class="content">
-
       <div class="content__inner">
         <router-outlet />
       </div>
-
     </main>
 
-
-    <!-- Footer -->
     <footer class="app-footer">
-
-      <span>
-        Employee Management
-      </span>
-
-      <span>
-        Management Workspace
-      </span>
-
+      <span>Employee Management System</span>
+      <span>Management Workspace · Version 1.0</span>
     </footer>
-
   </div>
-
 </div>
+
+@if (isLogoutDialogOpen()) {
+  <div class="dialog-backdrop" (click)="cancelLogout()">
+    <section
+      class="confirmation-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="logout-dialog-title"
+      (click)="$event.stopPropagation()"
+      (keydown.escape)="cancelLogout()"
+      tabindex="-1"
+    >
+      <div class="confirmation-dialog__icon" aria-hidden="true">↗</div>
+      <h2 id="logout-dialog-title">Sign out?</h2>
+      <p>Are you sure you want to end your current session?</p>
+      <div class="confirmation-dialog__actions">
+        <button class="cancel-button" type="button" (click)="cancelLogout()">Cancel</button>
+        <button class="confirm-button" type="button" (click)="confirmLogout()">Sign out</button>
+      </div>
+    </section>
+  </div>
+}
