@@ -1,16 +1,310 @@
 
-<main class="login-page">
-  <section class="login-placeholder">
-    <div class="brand">
-      <h1>Employee Management</h1>
-      <p>Employee Management System</p>
+<main class="login-shell">
+
+  <!-- Left Branding Panel -->
+  <section class="brand-panel">
+
+    <div class="brand-panel__header">
+
+      <div class="brand-logo">
+        <span class="brand-logo__symbol">EM</span>
+
+        <div class="brand-logo__text">
+          <strong>Employee Management</strong>
+          <span>Management Workspace</span>
+        </div>
+      </div>
+
     </div>
 
-    <div class="content">
-      <h2>Welcome Back</h2>
+    <div class="brand-panel__content">
+
+      <span class="brand-panel__eyebrow">
+        PEOPLE OPERATIONS PLATFORM
+      </span>
+
+      <h1>
+        One workspace.
+        <br />
+        <span>Better teamwork.</span>
+      </h1>
+
       <p>
-        Login interface will be implemented
+        A centralized workspace to manage your people,
+        organize teams, and simplify employee operations.
       </p>
+
+      <div class="brand-panel__features">
+
+        <div class="feature-item">
+          <span class="feature-item__icon">01</span>
+          <span>Centralized employee management</span>
+        </div>
+
+        <div class="feature-item">
+          <span class="feature-item__icon">02</span>
+          <span>Organized team information</span>
+        </div>
+
+        <div class="feature-item">
+          <span class="feature-item__icon">03</span>
+          <span>Simple workforce operations</span>
+        </div>
+
+      </div>
+
     </div>
+
+    <footer class="brand-panel__footer">
+      <span>Employee Management System</span>
+      <span>Version 1.0</span>
+    </footer>
+
   </section>
+
+
+  <!-- Right Login Panel -->
+  <section class="form-panel">
+
+    <div class="login-card">
+
+      <!-- Mobile Brand -->
+      <div class="mobile-brand">
+
+        <span class="brand-logo__symbol">EM</span>
+
+        <div class="brand-logo__text">
+          <strong>Employee Management</strong>
+          <span>Management Workspace</span>
+        </div>
+
+      </div>
+
+
+      <!-- Heading -->
+      <div class="login-heading">
+
+        <span class="login-heading__eyebrow">
+          ACCOUNT ACCESS
+        </span>
+
+        <h2 id="login-title">
+          Welcome back
+        </h2>
+
+        <p>
+          Enter your credentials to access your workspace.
+        </p>
+
+      </div>
+
+
+      <!-- Login Form -->
+      <form
+        class="login-form"
+        [formGroup]="loginForm"
+        (ngSubmit)="onSubmit()"
+        novalidate
+      >
+
+        <!-- Username -->
+        <div class="form-field">
+
+          <label for="username">
+            Username
+          </label>
+
+          <div
+            class="input-wrapper"
+            [class.input-wrapper--invalid]="
+              loginForm.controls.username.invalid &&
+              loginForm.controls.username.touched
+            "
+          >
+
+            <input
+              id="username"
+              type="text"
+              formControlName="username"
+              placeholder="Enter your username"
+              autocomplete="username"
+              spellcheck="false"
+              [attr.aria-invalid]="
+                loginForm.controls.username.invalid &&
+                loginForm.controls.username.touched
+              "
+              aria-describedby="username-error"
+              (input)="clearError()"
+            />
+
+          </div>
+
+          @if (
+            loginForm.controls.username.touched &&
+            loginForm.controls.username.hasError('required')
+          ) {
+            <span
+              class="field-error"
+              id="username-error"
+            >
+              Username wajib diisi.
+            </span>
+          } @else if (
+            loginForm.controls.username.touched &&
+            loginForm.controls.username.hasError('minlength')
+          ) {
+            <span
+              class="field-error"
+              id="username-error"
+            >
+              Username minimal 3 karakter.
+            </span>
+          }
+
+        </div>
+
+
+        <!-- Password -->
+        <div class="form-field">
+
+          <div class="field-label-row">
+
+            <label for="password">
+              Password
+            </label>
+
+          </div>
+
+          <div
+            class="input-wrapper"
+            [class.input-wrapper--invalid]="
+              loginForm.controls.password.invalid &&
+              loginForm.controls.password.touched
+            "
+          >
+
+            <input
+              id="password"
+              [type]="showPassword() ? 'text' : 'password'"
+              formControlName="password"
+              placeholder="Enter your password"
+              autocomplete="current-password"
+              [attr.aria-invalid]="
+                loginForm.controls.password.invalid &&
+                loginForm.controls.password.touched
+              "
+              aria-describedby="password-error"
+              (input)="clearError()"
+            />
+
+            <button
+              class="password-toggle"
+              type="button"
+              (click)="togglePasswordVisibility()"
+              [attr.aria-pressed]="showPassword()"
+              [attr.aria-label]="
+                showPassword()
+                  ? 'Hide password'
+                  : 'Show password'
+              "
+            >
+              {{ showPassword() ? 'Hide' : 'Show' }}
+            </button>
+
+          </div>
+
+          @if (
+            loginForm.controls.password.touched &&
+            loginForm.controls.password.hasError('required')
+          ) {
+            <span
+              class="field-error"
+              id="password-error"
+            >
+              Password wajib diisi.
+            </span>
+          } @else if (
+            loginForm.controls.password.touched &&
+            loginForm.controls.password.hasError('minlength')
+          ) {
+            <span
+              class="field-error"
+              id="password-error"
+            >
+              Password minimal 8 karakter.
+            </span>
+          }
+
+        </div>
+
+
+        <!-- Authentication Error -->
+        @if (errorMessage()) {
+
+          <div
+            class="error-alert"
+            role="alert"
+            aria-live="polite"
+          >
+
+            <span class="error-alert__icon">!</span>
+
+            <p>
+              {{ errorMessage() }}
+            </p>
+
+          </div>
+
+        }
+
+
+        <!-- Submit Button -->
+        <button
+          class="submit-button"
+          type="submit"
+          [disabled]="isSubmitting()"
+          [attr.aria-busy]="isSubmitting()"
+        >
+
+          @if (isSubmitting()) {
+
+            <span class="loading-spinner"></span>
+
+            <span>Memproses...</span>
+
+          } @else {
+
+            <span>Sign in to Dashboard</span>
+
+            <span class="submit-button__arrow">
+              →
+            </span>
+
+          }
+
+        </button>
+
+      </form>
+
+
+      <!-- Footer -->
+      <div class="login-footer">
+
+        <div class="login-footer__divider"></div>
+
+        <p>
+          Employee Management System
+        </p>
+
+        <span>
+          © {{ currentYear }} Employee Management.
+          All rights reserved.
+        </span>
+
+      </div>
+
+    </div>
+
+  </section>
+
 </main>
