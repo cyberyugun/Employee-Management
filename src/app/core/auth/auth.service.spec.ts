@@ -3,14 +3,18 @@ import { DOCUMENT } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 
 import {
+  afterEach,
   beforeEach,
   describe,
   expect,
   it,
+  vi,
 } from 'vitest';
 
 import {
+  AUTH_SESSION_DURATION_MS,
   AUTH_SESSION_STORAGE_KEY,
+  AUTH_SESSION_VERSION,
   DEMO_AUTH_CREDENTIALS,
   DEMO_AUTH_USER,
 } from './auth.constants';
@@ -18,7 +22,7 @@ import {
 import { AuthService } from './auth.service';
 
 /**
- * Isolated in-memory session storage.
+ * Isolated in-memory storage.
  */
 class MemoryStorage implements Storage {
   private readonly values = new Map<string, string>();
@@ -91,6 +95,12 @@ describe('AuthService', () => {
     });
   });
 
+  afterEach(() => {
+    service?.logout();
+
+    vi.useRealTimers();
+  });
+
   it('should start unauthenticated when no session exists', () => {
     const authService = getService();
 
@@ -99,7 +109,7 @@ describe('AuthService', () => {
     expect(authService.currentUser()).toBeNull();
   });
 
-  it('should authenticate with valid credentials', () => {
+  it('should authenticate and persist a versioned session', () => {
     const authService = getService();
 
     const result = authService.login(
@@ -114,9 +124,25 @@ describe('AuthService', () => {
       DEMO_AUTH_USER,
     );
 
-    expect(
-      storage.getItem(AUTH_SESSION_STORAGE_KEY),
-    ).toBe('authenticated');
+    const rawSession = storage.getItem(
+      AUTH_SESSION_STORAGE_KEY,
+    );
+
+    expect(rawSession).not.toBeNull();
+
+    const session = JSON.parse(rawSession!);
+
+    expect(session.version).toBe(AUTH_SESSION_VERSION);
+
+    expect(session.expiresAt).toBeGreaterThan(Date.now());
+
+    expect(session.expiresAt).toBeLessThanOrEqual(
+      Date.now() + AUTH_SESSION_DURATION_MS,
+    );
+
+    expect(rawSession).not.toContain(
+      DEMO_AUTH_CREDENTIALS.password,
+    );
   });
 
   it('should normalize username before authentication', () => {
@@ -151,10 +177,13 @@ describe('AuthService', () => {
     ).toBeNull();
   });
 
-  it('should restore an existing authenticated session', () => {
+  it('should restore an existing valid session', () => {
     storage.setItem(
       AUTH_SESSION_STORAGE_KEY,
-      'authenticated',
+      JSON.stringify({
+        version: AUTH_SESSION_VERSION,
+        expiresAt: Date.now() + AUTH_SESSION_DURATION_MS,
+      }),
     );
 
     const authService = getService();
@@ -164,6 +193,64 @@ describe('AuthService', () => {
     expect(authService.currentUser()).toEqual(
       DEMO_AUTH_USER,
     );
+  });
+
+  it('should reject an expired session', () => {
+    storage.setItem(
+      AUTH_SESSION_STORAGE_KEY,
+      JSON.stringify({
+        version: AUTH_SESSION_VERSION,
+        expiresAt: Date.now() - 1000,
+      }),
+    );
+
+    const authService = getService();
+
+    expect(authService.isAuthenticated()).toBe(false);
+
+    expect(authService.currentUser()).toBeNull();
+
+    expect(
+      storage.getItem(AUTH_SESSION_STORAGE_KEY),
+    ).toBeNull();
+  });
+
+  it('should reject a session with an unsupported version', () => {
+    storage.setItem(
+      AUTH_SESSION_STORAGE_KEY,
+      JSON.stringify({
+        version: 999,
+        expiresAt: Date.now() + AUTH_SESSION_DURATION_MS,
+      }),
+    );
+
+    const authService = getService();
+
+    expect(authService.isAuthenticated()).toBe(false);
+  });
+
+  it('should automatically expire the authenticated session', () => {
+    vi.useFakeTimers();
+
+    vi.setSystemTime(
+      new Date('2026-12-01T00:00:00.000Z'),
+    );
+
+    const authService = getService();
+
+    authService.login(DEMO_AUTH_CREDENTIALS);
+
+    expect(authService.isAuthenticated()).toBe(true);
+
+    vi.advanceTimersByTime(AUTH_SESSION_DURATION_MS);
+
+    expect(authService.isAuthenticated()).toBe(false);
+
+    expect(authService.currentUser()).toBeNull();
+
+    expect(
+      storage.getItem(AUTH_SESSION_STORAGE_KEY),
+    ).toBeNull();
   });
 
   it('should clear authentication state when logging out', () => {

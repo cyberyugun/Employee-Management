@@ -2,38 +2,475 @@
 :host {
   display: block;
   min-height: 100vh;
+  font-family:
+    Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
 }
+
+* {
+  box-sizing: border-box;
+}
+
+// ==========================================
+// MAIN PAGE
+// ==========================================
 
 .employee-page {
   min-height: 100vh;
-  padding: 32px;
   background: #f8fafc;
 }
 
-.page-header {
-  margin-bottom: 28px;
+// ==========================================
+// APPLICATION HEADER
+// ==========================================
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+
+  min-height: 82px;
+
+  padding: 0 48px;
+
+  background: #ffffff;
+  border-bottom: 1px solid #e8edf3;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand__logo {
+  display: grid;
+  place-items: center;
+
+  width: 42px;
+  height: 42px;
+
+  border-radius: 11px;
+
+  color: #ffffff;
+  background: #3478f6;
+
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.brand__information {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  strong {
+    color: #14243a;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  span {
+    color: #8491a3;
+    font-size: 11px;
+  }
+}
+
+// ==========================================
+// USER MENU
+// ==========================================
+
+.user-menu {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.user-information {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.user-avatar {
+  display: grid;
+  place-items: center;
+
+  width: 39px;
+  height: 39px;
+
+  border-radius: 50%;
+
+  color: #2563eb;
+  background: #eaf1ff;
+
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.user-information__details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  strong {
+    color: #24344b;
+    font-size: 12px;
+    font-weight: 650;
+  }
+
+  span {
+    color: #8995a5;
+    font-size: 11px;
+  }
+}
+
+// ==========================================
+// LOGOUT BUTTON
+// ==========================================
+
+.logout-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  padding: 10px 15px;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+
+  color: #475569;
+  background: #ffffff;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 650;
+
+  cursor: pointer;
+
+  transition:
+    color 0.2s ease,
+    background 0.2s ease,
+    border-color 0.2s ease;
+
+  &:hover {
+    color: #dc2626;
+    background: #fef2f2;
+    border-color: #fecaca;
+  }
+
+  &:focus-visible {
+    outline: 3px solid rgba(52, 120, 246, 0.25);
+    outline-offset: 2px;
+  }
+}
+
+.logout-button__icon {
+  font-size: 16px;
+}
+
+// ==========================================
+// WORKSPACE CONTENT
+// ==========================================
+
+.workspace-content {
+  width: 100%;
+  max-width: 1320px;
+
+  margin: 0 auto;
+  padding: 52px 48px;
+}
+
+.welcome-section {
+  margin-bottom: 38px;
+
+  &__eyebrow {
+    display: block;
+
+    margin-bottom: 13px;
+
+    color: #3478f6;
+
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: 1.5px;
+  }
 
   h1 {
     margin: 0;
-    color: #0f172a;
-    font-size: 28px;
+
+    color: #14243a;
+
+    font-size: clamp(25px, 3vw, 34px);
+    font-weight: 750;
+    letter-spacing: -1px;
+  }
+
+  p {
+    margin: 12px 0 0;
+
+    color: #718096;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+}
+
+// ==========================================
+// WORKSPACE PLACEHOLDER
+// ==========================================
+
+.workspace-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 320px;
+
+  padding: 40px;
+
+  border: 1px solid #e6ebf2;
+  border-radius: 14px;
+
+  background: #ffffff;
+
+  text-align: center;
+
+  &__icon {
+    display: grid;
+    place-items: center;
+
+    width: 58px;
+    height: 58px;
+
+    margin-bottom: 20px;
+
+    border-radius: 16px;
+
+    color: #3478f6;
+    background: #edf3ff;
+
+    font-size: 16px;
+    font-weight: 800;
+  }
+
+  h2 {
+    margin: 0;
+
+    color: #24344b;
+    font-size: 19px;
     font-weight: 700;
   }
 
   p {
-    margin-top: 8px;
-    color: #64748b;
-    font-size: 14px;
+    max-width: 420px;
+
+    margin: 12px 0 0;
+
+    color: #8491a3;
+    font-size: 13px;
+    line-height: 1.7;
   }
 }
 
-.page-content {
+// ==========================================
+// CONFIRMATION DIALOG
+// ==========================================
+
+.dialog-backdrop {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+
+  display: grid;
+  place-items: center;
+
   padding: 24px;
+
+  background: rgba(15, 23, 42, 0.48);
+
+  backdrop-filter: blur(4px);
+}
+
+.confirmation-dialog {
+  width: 100%;
+  max-width: 390px;
+
+  padding: 30px;
+
+  border: 1px solid #e7ebf1;
+  border-radius: 15px;
+
   background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
+
+  box-shadow:
+    0 24px 70px rgba(15, 23, 42, 0.16);
+
+  animation: dialog-enter 0.18s ease-out;
+
+  &:focus {
+    outline: none;
+  }
+
+  h2 {
+    margin: 20px 0 0;
+
+    color: #14243a;
+
+    font-size: 21px;
+    font-weight: 750;
+  }
 
   p {
-    color: #64748b;
+    margin: 10px 0 0;
+
+    color: #718096;
+
+    font-size: 13px;
+    line-height: 1.7;
+  }
+}
+
+.confirmation-dialog__icon {
+  display: grid;
+  place-items: center;
+
+  width: 46px;
+  height: 46px;
+
+  border-radius: 12px;
+
+  color: #dc5252;
+  background: #fef2f2;
+
+  font-size: 22px;
+}
+
+.confirmation-dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+
+  margin-top: 28px;
+
+  button {
+    min-height: 40px;
+
+    padding: 0 16px;
+
+    border-radius: 8px;
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 650;
+
+    cursor: pointer;
+  }
+}
+
+.cancel-button {
+  border: 1px solid #e2e8f0;
+
+  color: #475569;
+  background: #ffffff;
+
+  &:hover {
+    background: #f8fafc;
+  }
+}
+
+.confirm-button {
+  border: 1px solid #dc5252;
+
+  color: #ffffff;
+  background: #dc5252;
+
+  &:hover {
+    background: #c53f3f;
+  }
+}
+
+// ==========================================
+// ANIMATION
+// ==========================================
+
+@keyframes dialog-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+// ==========================================
+// RESPONSIVE
+// ==========================================
+
+@media (max-width: 760px) {
+  .app-header {
+    padding: 0 22px;
+  }
+
+  .user-menu {
+    gap: 12px;
+  }
+
+  .user-information__details {
+    display: none;
+  }
+
+  .workspace-content {
+    padding: 36px 22px;
+  }
+}
+
+@media (max-width: 480px) {
+  .app-header {
+    min-height: 72px;
+    padding: 0 16px;
+  }
+
+  .brand__information strong {
+    font-size: 12px;
+  }
+
+  .brand__information span {
+    font-size: 10px;
+  }
+
+  .brand__logo {
+    width: 36px;
+    height: 36px;
+  }
+
+  .logout-button {
+    padding: 9px 11px;
+    font-size: 11px;
+  }
+
+  .workspace-content {
+    padding: 30px 18px;
+  }
+
+  .confirmation-dialog {
+    padding: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

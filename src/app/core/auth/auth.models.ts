@@ -16,3 +16,13 @@ export interface AuthUser {
   readonly displayName: string;
   readonly role: 'Administrator';
 }
+
+/**
+ * Versioned browser session metadata.
+ *
+ * Passwords and credentials must never be stored here.
+ */
+export interface AuthSession {
+  readonly version: 1;
+  readonly expiresAt: number;
+}

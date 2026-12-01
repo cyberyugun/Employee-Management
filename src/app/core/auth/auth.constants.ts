@@ -1,12 +1,14 @@
 
-import { AuthCredentials, AuthUser } from './auth.models';
+import {
+  AuthCredentials,
+  AuthUser,
+} from './auth.models';
 
 /**
- * Demo credentials for technical assessment.
+ * Demo credentials.
  *
- * WARNING:
- * These credentials are intentionally hardcoded.
- * This is NOT production-grade authentication.
+ * Development and assessment only.
+ * Not suitable for production authentication.
  */
 export const DEMO_AUTH_CREDENTIALS: AuthCredentials = {
   username: 'admin',
@@ -27,3 +29,14 @@ export const DEMO_AUTH_USER: AuthUser = {
  */
 export const AUTH_SESSION_STORAGE_KEY =
   'employee-management:auth-session:v1';
+
+/**
+ * Session schema version.
+ */
+export const AUTH_SESSION_VERSION = 1 as const;
+
+/**
+ * Demo session duration: 8 hours.
+ */
+export const AUTH_SESSION_DURATION_MS =
+  8 * 60 * 60 * 1000;

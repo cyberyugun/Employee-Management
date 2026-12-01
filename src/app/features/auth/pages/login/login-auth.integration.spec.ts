@@ -19,7 +19,9 @@ import {
 } from 'vitest';
 
 import {
+  AUTH_SESSION_DURATION_MS,
   AUTH_SESSION_STORAGE_KEY,
+  AUTH_SESSION_VERSION,
   DEMO_AUTH_CREDENTIALS,
 } from '../../../../core/auth/auth.constants';
 
@@ -40,12 +42,6 @@ describe('Login Authentication Integration', () => {
   let storage: Storage;
 
   beforeEach(async () => {
-    /**
-     * Use the real browser session storage.
-     *
-     * Angular's DOCUMENT must remain intact because
-     * the renderer requires native DOM methods.
-     */
     storage = window.sessionStorage;
 
     storage.removeItem(AUTH_SESSION_STORAGE_KEY);
@@ -75,13 +71,12 @@ describe('Login Authentication Integration', () => {
   });
 
   afterEach(() => {
-    /**
-     * Prevent session leakage between tests.
-     */
+    authService?.logout();
+
     storage?.removeItem(AUTH_SESSION_STORAGE_KEY);
   });
 
-  it('should authenticate and create session through the login form', () => {
+  it('should authenticate and create a versioned session through the login form', () => {
     component.loginForm.setValue({
       username: DEMO_AUTH_CREDENTIALS.username,
       password: DEMO_AUTH_CREDENTIALS.password,
@@ -93,9 +88,21 @@ describe('Login Authentication Integration', () => {
 
     expect(authService.currentUser()).not.toBeNull();
 
-    expect(
-      storage.getItem(AUTH_SESSION_STORAGE_KEY),
-    ).toBe('authenticated');
+    const rawSession = storage.getItem(
+      AUTH_SESSION_STORAGE_KEY,
+    );
+
+    expect(rawSession).not.toBeNull();
+
+    const session = JSON.parse(rawSession!);
+
+    expect(session.version).toBe(AUTH_SESSION_VERSION);
+
+    expect(session.expiresAt).toBeGreaterThan(Date.now());
+
+    expect(session.expiresAt).toBeLessThanOrEqual(
+      Date.now() + AUTH_SESSION_DURATION_MS,
+    );
 
     expect(router.navigateByUrl).toHaveBeenCalledWith(
       '/employees',
