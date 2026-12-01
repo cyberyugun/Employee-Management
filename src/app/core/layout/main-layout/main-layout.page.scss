@@ -1,0 +1,429 @@
+
+:host {
+  display: block;
+  min-height: 100vh;
+  color: #172033;
+  font-family:
+    Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.app-shell {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  min-height: 100vh;
+  background: #f5f7fb;
+}
+
+// ==========================================
+// SIDEBAR
+// ==========================================
+
+.sidebar {
+  position: sticky;
+  top: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  width: 260px;
+  height: 100vh;
+
+  padding: 28px 18px;
+
+  color: #ffffff;
+  background: #111827;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  padding: 0 6px;
+
+  color: inherit;
+  text-decoration: none;
+}
+
+.brand__mark {
+  display: grid;
+  place-items: center;
+
+  width: 43px;
+  height: 43px;
+
+  border-radius: 12px;
+
+  background: #4f46e5;
+  color: #ffffff;
+
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.brand__content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  strong {
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  span {
+    color: #9ca3af;
+    font-size: 12px;
+  }
+}
+
+.sidebar__divider {
+  height: 1px;
+  margin: 28px 0;
+
+  background: #293244;
+}
+
+.sidebar__section-label {
+  padding: 0 10px;
+  margin-bottom: 12px;
+
+  color: #7f8ba0;
+
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.3px;
+}
+
+// ==========================================
+// NAVIGATION
+// ==========================================
+
+.primary-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  min-height: 46px;
+  padding: 0 12px;
+
+  border: 1px solid transparent;
+  border-radius: 9px;
+
+  color: #aeb8c9;
+  text-decoration: none;
+
+  font-size: 13px;
+  font-weight: 500;
+
+  transition:
+    background 160ms ease,
+    color 160ms ease;
+
+  &:hover {
+    background: #202b3e;
+    color: #ffffff;
+  }
+}
+
+.nav-link--active {
+  color: #ffffff;
+  background: #343b79;
+  border-color: #454e99;
+
+  .nav-link__icon {
+    color: #a5b4fc;
+  }
+}
+
+.nav-link__icon {
+  display: grid;
+  place-items: center;
+
+  width: 22px;
+
+  font-size: 19px;
+}
+
+.nav-link__label {
+  flex: 1;
+}
+
+.nav-link__arrow {
+  color: #a5b4fc;
+  font-size: 21px;
+}
+
+// ==========================================
+// SIDEBAR FOOTER
+// ==========================================
+
+.sidebar__footer {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+
+  margin-top: auto;
+  padding: 16px 8px 0;
+
+  border-top: 1px solid #293244;
+}
+
+.sidebar__footer-icon {
+  display: grid;
+  place-items: center;
+
+  width: 36px;
+  height: 36px;
+
+  border-radius: 9px;
+
+  background: #263248;
+  color: #c7d2fe;
+
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.sidebar__footer-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  strong {
+    font-size: 12px;
+  }
+
+  span {
+    color: #8995a8;
+    font-size: 10px;
+  }
+}
+
+// ==========================================
+// MAIN CONTENT
+// ==========================================
+
+.app-main {
+  display: grid;
+  grid-template-rows: 82px minmax(0, 1fr) 48px;
+
+  min-width: 0;
+  min-height: 100vh;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 0 34px;
+
+  background: #ffffff;
+  border-bottom: 1px solid #e9edf3;
+}
+
+.topbar__heading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  h1 {
+    margin: 0;
+
+    color: #172033;
+
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+  }
+}
+
+.topbar__eyebrow {
+  color: #8b95a7;
+
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.1px;
+}
+
+// ==========================================
+// USER PROFILE
+// ==========================================
+
+.user-profile {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.user-profile__avatar {
+  display: grid;
+  place-items: center;
+
+  width: 39px;
+  height: 39px;
+
+  border-radius: 50%;
+
+  background: #e8eaff;
+  color: #4338ca;
+
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.user-profile__details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  strong {
+    color: #202a3b;
+    font-size: 12px;
+    font-weight: 650;
+  }
+
+  span {
+    color: #8b95a7;
+    font-size: 10px;
+  }
+}
+
+// ==========================================
+// PAGE CONTENT
+// ==========================================
+
+.content {
+  min-width: 0;
+  padding: 30px 34px;
+}
+
+.content__inner {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+// ==========================================
+// FOOTER
+// ==========================================
+
+.app-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 0 34px;
+
+  border-top: 1px solid #e9edf3;
+  background: #ffffff;
+
+  color: #929bad;
+  font-size: 10px;
+}
+
+// ==========================================
+// TABLET
+// ==========================================
+
+@media (max-width: 900px) {
+  .app-shell {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+
+  .sidebar {
+    width: 220px;
+    padding: 24px 14px;
+  }
+
+  .topbar {
+    padding: 0 22px;
+  }
+
+  .content {
+    padding: 24px 22px;
+  }
+
+  .app-footer {
+    padding: 0 22px;
+  }
+}
+
+// ==========================================
+// MOBILE
+// ==========================================
+
+@media (max-width: 680px) {
+  .app-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sidebar {
+    position: relative;
+
+    width: 100%;
+    height: auto;
+
+    padding: 16px;
+
+    gap: 16px;
+  }
+
+  .sidebar__divider,
+  .sidebar__section-label,
+  .sidebar__footer {
+    display: none;
+  }
+
+  .primary-nav {
+    flex-direction: row;
+    overflow-x: auto;
+  }
+
+  .nav-link {
+    flex: 0 0 auto;
+    min-height: 40px;
+  }
+
+  .app-main {
+    min-height: calc(100vh - 130px);
+    grid-template-rows: 76px minmax(0, 1fr) 44px;
+  }
+
+  .topbar {
+    padding: 0 16px;
+  }
+
+  .topbar__heading h1 {
+    font-size: 16px;
+  }
+
+  .user-profile__details {
+    display: none;
+  }
+
+  .content {
+    padding: 20px 16px;
+  }
+
+  .app-footer {
+    padding: 0 16px;
+    font-size: 9px;
+  }
+}
