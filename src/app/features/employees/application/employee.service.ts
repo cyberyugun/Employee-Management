@@ -18,8 +18,8 @@ import { EmployeeValidator } from
  *
  * Responsible for orchestrating employee use cases.
  *
- * Validation rules are delegated to EmployeeValidator.
- * Persistence operations are delegated to EmployeeRepository.
+ * Validation is delegated to EmployeeValidator.
+ * Persistence is delegated to EmployeeRepository.
  */
 @Injectable({
   providedIn: 'root',
@@ -46,11 +46,13 @@ export class EmployeeService {
     id: string,
   ): Promise<Employee | null> {
 
-    if (!id.trim()) {
+    const employeeId = id.trim();
+
+    if (!employeeId) {
       return null;
     }
 
-    return this.repository.findById(id);
+    return this.repository.findById(employeeId);
   }
 
   /**
@@ -79,12 +81,14 @@ export class EmployeeService {
     input: UpdateEmployeeInput,
   ): Promise<Employee | null> {
 
-    if (!input.id.trim()) {
+    const employeeId = input.id.trim();
+
+    if (!employeeId) {
       return null;
     }
 
     const existingEmployee =
-      await this.repository.findById(input.id);
+      await this.repository.findById(employeeId);
 
     if (!existingEmployee) {
       return null;
@@ -97,12 +101,12 @@ export class EmployeeService {
       this.validator.normalizeAndValidate(
         input,
         employees,
-        input.id,
+        employeeId,
       );
 
     return this.repository.update({
       ...validatedInput,
-      id: input.id,
+      id: employeeId,
     });
   }
 
@@ -113,10 +117,12 @@ export class EmployeeService {
     id: string,
   ): Promise<boolean> {
 
-    if (!id.trim()) {
+    const employeeId = id.trim();
+
+    if (!employeeId) {
       return false;
     }
 
-    return this.repository.delete(id);
+    return this.repository.delete(employeeId);
   }
 }
