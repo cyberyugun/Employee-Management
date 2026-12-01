@@ -34,6 +34,38 @@ import { LoginPage } from
 import { MainLayoutPage } from
   '../layout/main-layout/main-layout.page';
 
+  import { EmployeeRepository } from
+  '../../features/employees/domain/repositories/employee.repository';
+
+import type {
+  CreateEmployeeInput,
+  Employee,
+  UpdateEmployeeInput,
+} from '../../features/employees/domain/models/employee.model';
+
+const employeeRepositoryMock = {
+  findAll: async (): Promise<Employee[]> => [],
+
+  findById: async (
+    _id: string,
+  ): Promise<Employee | null> => null,
+
+  create: async (
+    input: CreateEmployeeInput,
+  ): Promise<Employee> => ({
+    ...input,
+    id: 'test-employee',
+  }),
+
+  update: async (
+    _input: UpdateEmployeeInput,
+  ): Promise<Employee | null> => null,
+
+  delete: async (
+    _id: string,
+  ): Promise<boolean> => false,
+};
+
 describe('Authentication Routing Integration', () => {
   let storage: Storage;
 
@@ -48,11 +80,17 @@ describe('Authentication Routing Integration', () => {
 
     authService = undefined;
 
-    await TestBed.configureTestingModule({
-      providers: [
-        provideRouter(routes),
-      ],
-    }).compileComponents();
+    
+  await TestBed.configureTestingModule({
+    providers: [
+      provideRouter(routes),
+
+      {
+        provide: EmployeeRepository,
+        useValue: employeeRepositoryMock,
+      },
+    ],
+  }).compileComponents();
 
     router = TestBed.inject(Router);
   });
