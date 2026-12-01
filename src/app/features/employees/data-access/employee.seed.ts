@@ -1,9 +1,11 @@
 
 import { Employee } from '../domain/models/employee.model';
 
-import { EMPLOYEE_GROUPS } from './reference-data/employee-groups.data';
+import { EMPLOYEE_GROUPS } from
+  '../domain/reference-data/employee-groups.data';
 
-import { EMPLOYEE_STATUSES } from './reference-data/employee-statuses.data';
+import { EMPLOYEE_STATUSES } from
+  '../domain/reference-data/employee-statuses.data';
 
 const FIRST_NAMES: readonly string[] = [
   'Aditya',

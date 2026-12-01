@@ -4,10 +4,10 @@ import { describe, expect, it } from 'vitest';
 import { createEmployeeSeed } from './employee.seed';
 
 import { EMPLOYEE_GROUPS } from
-  './reference-data/employee-groups.data';
+  '../domain/reference-data/employee-groups.data';
 
 import { EMPLOYEE_STATUSES } from
-  './reference-data/employee-statuses.data';
+  '../domain/reference-data/employee-statuses.data';
 
 describe('Employee Seed Generator', () => {
 

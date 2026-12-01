@@ -11,10 +11,10 @@ import { EmployeeRepository } from
   '../domain/repositories/employee.repository';
 
 import { EMPLOYEE_GROUPS } from
-  '../data-access/reference-data/employee-groups.data';
+  '../domain/reference-data/employee-groups.data';
 
 import { EMPLOYEE_STATUSES } from
-  '../data-access/reference-data/employee-statuses.data';
+  '../domain/reference-data/employee-statuses.data';
 
 import { EmployeeValidationError } from
   './errors/employee-validation.error';
