@@ -10,14 +10,26 @@ import {
 import { EmployeeRepository } from
   '../domain/repositories/employee.repository';
 
-import { EMPLOYEE_GROUPS } from
+import { isEmployeeGroup } from
   '../domain/reference-data/employee-groups.data';
 
-import { EMPLOYEE_STATUSES } from
+import { isEmployeeStatus } from
   '../domain/reference-data/employee-statuses.data';
 
 import { EmployeeValidationError } from
   './errors/employee-validation.error';
+
+/**
+ * Normalized input before runtime validation.
+ *
+ * Group and status temporarily use string because
+ * incoming runtime values must still be validated.
+ */
+type NormalizedEmployeeInput =
+  Omit<CreateEmployeeInput, 'status' | 'group'> & {
+    status: string;
+    group: string;
+  };
 
 /**
  * Normalizes employee input before validation
@@ -25,7 +37,7 @@ import { EmployeeValidationError } from
  */
 function normalizeEmployeeInput(
   input: CreateEmployeeInput,
-): CreateEmployeeInput {
+): NormalizedEmployeeInput {
   return {
     ...input,
     username: input.username.trim(),
@@ -52,7 +64,6 @@ function isValidDateTime(value: string): boolean {
  */
 function isFutureDate(value: string): boolean {
   const birthDate = new Date(value);
-
   const today = new Date();
 
   birthDate.setHours(0, 0, 0, 0);
@@ -157,12 +168,15 @@ export class EmployeeService {
 
   /**
    * Validates employee business rules.
+   *
+   * After successful validation, the normalized input
+   * is guaranteed to satisfy the domain types.
    */
   private validateEmployee(
-    input: CreateEmployeeInput,
+    input: NormalizedEmployeeInput,
     existingEmployees: Employee[],
     currentEmployeeId?: string,
-  ): void {
+  ): asserts input is CreateEmployeeInput {
     const errors: Record<string, string> = {};
 
     // Required field validation
@@ -219,7 +233,8 @@ export class EmployeeService {
       input.birthDate &&
       isFutureDate(input.birthDate)
     ) {
-      errors['birthDate'] = 'Birth date cannot exceed today.';
+      errors['birthDate'] =
+        'Birth date cannot exceed today.';
     }
 
     // Basic salary validation
@@ -229,7 +244,8 @@ export class EmployeeService {
       !Number.isFinite(input.basicSalary) ||
       input.basicSalary < 0
     ) {
-      errors['basicSalary'] = 'Basic salary must be a valid non-negative number.';
+      errors['basicSalary'] =
+        'Basic salary must be a valid non-negative number.';
     }
 
     // Description datetime validation
@@ -238,25 +254,28 @@ export class EmployeeService {
       input.description &&
       !isValidDateTime(input.description)
     ) {
-      errors['description'] = 'Invalid description datetime.';
+      errors['description'] =
+        'Invalid description datetime.';
     }
 
     // Employee group validation
 
     if (
       input.group &&
-      !EMPLOYEE_GROUPS.includes(input.group)
+      !isEmployeeGroup(input.group)
     ) {
-      errors['group'] = 'Please select a valid employee group.';
+      errors['group'] =
+        'Please select a valid employee group.';
     }
 
     // Employee status validation
 
     if (
       input.status &&
-      !EMPLOYEE_STATUSES.includes(input.status)
+      !isEmployeeStatus(input.status)
     ) {
-      errors['status'] = 'Please select a valid employee status.';
+      errors['status'] =
+        'Please select a valid employee status.';
     }
 
     // Username uniqueness

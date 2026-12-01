@@ -207,6 +207,7 @@ describe('EmployeeService', () => {
     );
   });
 
+  
   it('should reject missing required fields', async () => {
     const input = createEmployeeInput({
       username: ' ',
@@ -214,8 +215,8 @@ describe('EmployeeService', () => {
       lastName: ' ',
       email: ' ',
       birthDate: '',
-      status: ' ',
-      group: ' ',
+      status: ' ' as unknown as CreateEmployeeInput['status'],
+      group: ' ' as unknown as CreateEmployeeInput['group'],
       description: '',
     });
 
@@ -340,7 +341,7 @@ describe('EmployeeService', () => {
 
   it('should reject invalid employee groups', async () => {
     const input = createEmployeeInput({
-      group: 'Unknown Department',
+      group: 'Unknown Department' as unknown as CreateEmployeeInput['group'],
     });
 
     await expect(
@@ -355,7 +356,7 @@ describe('EmployeeService', () => {
 
   it('should reject invalid employee statuses', async () => {
     const input = createEmployeeInput({
-      status: 'Unknown Status',
+      status: 'Unknown Status' as unknown as CreateEmployeeInput['status'],
     });
 
     await expect(
