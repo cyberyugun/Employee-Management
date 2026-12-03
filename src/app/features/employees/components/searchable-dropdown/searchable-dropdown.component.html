@@ -1,0 +1,95 @@
+<div
+  class="searchable-dropdown"
+  [class.searchable-dropdown--open]="isOpen()"
+  [class.searchable-dropdown--invalid]="invalid"
+>
+  <button
+    class="searchable-dropdown__trigger"
+    type="button"
+    [disabled]="isDisabled()"
+    [attr.aria-expanded]="isOpen()"
+    aria-haspopup="listbox"
+    [attr.aria-label]="placeholder"
+    (click)="toggleDropdown()"
+  >
+    <span
+      class="searchable-dropdown__value"
+      [class.searchable-dropdown__value--placeholder]="!selectedLabel()"
+    >
+      {{ selectedLabel() || placeholder }}
+    </span>
+
+    <svg
+      class="searchable-dropdown__chevron"
+      [class.searchable-dropdown__chevron--open]="isOpen()"
+      viewBox="0 0 20 20"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </button>
+
+  @if (isOpen()) {
+    <div
+      class="searchable-dropdown__panel"
+      [class.searchable-dropdown__panel--inline]="panelMode === 'inline'"
+      [class.searchable-dropdown__panel--above]="opensAbove()"
+    >
+      <div class="searchable-dropdown__search">
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <circle cx="8.8" cy="8.8" r="5.8" stroke="currentColor" stroke-width="1.5" />
+          <path d="m13.2 13.2 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+        </svg>
+
+        <input
+          type="search"
+          [value]="searchQuery()"
+          [placeholder]="searchPlaceholder"
+          autocomplete="off"
+          aria-label="Search dropdown options"
+          (input)="updateSearch($event)"
+          (keydown)="selectFirstMatch($event)"
+        />
+      </div>
+
+      <div class="searchable-dropdown__options" role="listbox" [attr.aria-label]="placeholder">
+        @if (allowClear) {
+          <button
+            class="searchable-dropdown__option"
+            [class.searchable-dropdown__option--selected]="!selectedValue()"
+            type="button"
+            role="option"
+            [attr.aria-selected]="!selectedValue()"
+            (click)="selectOption('')"
+          >
+            <span>{{ clearLabel }}</span>
+            @if (!selectedValue()) {
+              <span class="searchable-dropdown__check" aria-hidden="true">✓</span>
+            }
+          </button>
+        }
+
+        @for (option of filteredOptions(); track option) {
+          <button
+            class="searchable-dropdown__option"
+            [class.searchable-dropdown__option--selected]="selectedValue() === option"
+            type="button"
+            role="option"
+            [attr.aria-selected]="selectedValue() === option"
+            (click)="selectOption(option)"
+          >
+            <span>{{ option }}</span>
+            @if (selectedValue() === option) {
+              <span class="searchable-dropdown__check" aria-hidden="true">✓</span>
+            }
+          </button>
+        }
+
+        @if (filteredOptions().length === 0 && !(allowClear && !searchQuery().trim())) {
+          <p class="searchable-dropdown__empty">{{ emptyMessage }}</p>
+        }
+      </div>
+    </div>
+  }
+</div>

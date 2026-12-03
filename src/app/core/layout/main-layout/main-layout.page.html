@@ -19,7 +19,12 @@
           </div>
         }
 
-        <button class="logout-button" type="button" (click)="requestLogout()">
+        <button
+          class="logout-button"
+          type="button"
+          aria-label="Sign out"
+          (click)="requestLogout()"
+        >
           <span aria-hidden="true">↗</span>
           <span>Sign out</span>
         </button>
@@ -37,6 +42,52 @@
       <span>Management Workspace · Version 1.0</span>
     </footer>
   </div>
+
+  <nav class="mobile-bottom-nav" aria-label="Mobile primary navigation">
+    <a
+      class="mobile-bottom-nav__item"
+      routerLink="/employees"
+      queryParamsHandling="preserve"
+      [class.mobile-bottom-nav__item--active]="isEmployeesNavigationActive()"
+      [attr.aria-current]="isEmployeesNavigationActive() ? 'page' : null"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <rect x="3" y="4" width="18" height="16" rx="2" />
+        <path d="M3 9h18M9 9v11M13 13h4M13 16h4" />
+      </svg>
+      <span>Employees</span>
+    </a>
+
+    <a
+      class="mobile-bottom-nav__item"
+      routerLink="/employees/new"
+      queryParamsHandling="preserve"
+      [class.mobile-bottom-nav__item--active]="isAddEmployeeNavigationActive()"
+      [attr.aria-current]="isAddEmployeeNavigationActive() ? 'page' : null"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="9" cy="8" r="4" />
+        <path d="M3 21v-2a6 6 0 0 1 12 0v2M19 8v8M15 12h8" />
+      </svg>
+      <span>Add Employee</span>
+    </a>
+  </nav>
 </div>
 
 @if (isLogoutDialogOpen()) {
@@ -54,8 +105,12 @@
       <h2 id="logout-dialog-title">Sign out?</h2>
       <p>Are you sure you want to end your current session?</p>
       <div class="confirmation-dialog__actions">
-        <button class="cancel-button" type="button" (click)="cancelLogout()">Cancel</button>
-        <button class="confirm-button" type="button" (click)="confirmLogout()">Sign out</button>
+        <button class="cancel-button" type="button" (click)="cancelLogout()">
+          Cancel
+        </button>
+        <button class="confirm-button" type="button" (click)="confirmLogout()">
+          Sign out
+        </button>
       </div>
     </section>
   </div>

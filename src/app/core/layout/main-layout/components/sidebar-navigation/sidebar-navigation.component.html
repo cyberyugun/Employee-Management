@@ -1,14 +1,11 @@
-
 <aside class="sidebar">
-
-  <!-- Application Branding -->
   <a
     class="brand"
     routerLink="/employees"
+    queryParamsHandling="preserve"
     aria-label="Employee Management home"
   >
     <span class="brand__mark">EM</span>
-
     <span class="brand__content">
       <strong>Employee</strong>
       <span>Management</span>
@@ -17,21 +14,15 @@
 
   <div class="sidebar__divider"></div>
 
-  <!-- Navigation Section -->
-  <span class="sidebar__section-label">
-    WORKSPACE
-  </span>
+  <span class="sidebar__section-label">WORKSPACE</span>
 
-  <nav
-    class="primary-nav"
-    aria-label="Primary navigation"
-  >
-
+  <nav class="primary-nav" aria-label="Primary navigation">
     <a
-      routerLink="/employees"
-      routerLinkActive="nav-link--active"
-      ariaCurrentWhenActive="page"
       class="nav-link"
+      routerLink="/employees"
+      queryParamsHandling="preserve"
+      [class.nav-link--active]="isEmployeesActive()"
+      [attr.aria-current]="isEmployeesActive() ? 'page' : null"
     >
       <svg
         class="nav-link__icon"
@@ -43,36 +34,47 @@
         stroke-linejoin="round"
         aria-hidden="true"
       >
-        <rect x="3" y="4" width="18" height="16" rx="2"/>
-        <path d="M3 9h18"/>
-        <path d="M9 9v11"/>
-        <path d="M13 13h4"/>
-        <path d="M13 16h4"/>
+        <rect x="3" y="4" width="18" height="16" rx="2" />
+        <path d="M3 9h18M9 9v11M13 13h4M13 16h4" />
       </svg>
-
-      <span class="nav-link__label">
-        Employees
-      </span>
-
-      <span class="nav-link__arrow" aria-hidden="true">
-        ›
-      </span>
+      <span class="nav-link__label">Employees</span>
+      @if (isEmployeesActive()) {
+        <span class="nav-link__indicator" aria-hidden="true"></span>
+      }
     </a>
 
+    <a
+      class="nav-link"
+      routerLink="/employees/new"
+      queryParamsHandling="preserve"
+      [class.nav-link--active]="isAddEmployeeActive()"
+      [attr.aria-current]="isAddEmployeeActive() ? 'page' : null"
+    >
+      <svg
+        class="nav-link__icon"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="9" cy="8" r="4" />
+        <path d="M3 21v-2a6 6 0 0 1 12 0v2M19 8v8M15 12h8" />
+      </svg>
+      <span class="nav-link__label">Add Employee</span>
+      @if (isAddEmployeeActive()) {
+        <span class="nav-link__indicator" aria-hidden="true"></span>
+      }
+    </a>
   </nav>
 
-  <!-- Sidebar Footer -->
   <div class="sidebar__footer">
-
-    <div class="sidebar__footer-icon">
-      EM
-    </div>
-
+    <div class="sidebar__footer-icon">EM</div>
     <div class="sidebar__footer-content">
       <strong>Management</strong>
       <span>Employee Workspace</span>
     </div>
-
   </div>
-
 </aside>

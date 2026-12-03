@@ -62,23 +62,29 @@
           @if (isInvalid('basicSalary')) { <small>{{ fieldError('basicSalary') }}</small> }
         </label>
 
-        <label class="form-field" [class.form-field--invalid]="isInvalid('status')">
+        <div class="form-field" [class.form-field--invalid]="isInvalid('status')">
           <span>Employment status <i>*</i></span>
-          <select formControlName="status" (change)="clearFieldError('status')">
-            <option value="">Select status</option>
-            @for (status of statuses; track status) { <option [value]="status">{{ status }}</option> }
-          </select>
+          <app-searchable-dropdown
+            formControlName="status"
+            [options]="statuses"
+            placeholder="Select status"
+            searchPlaceholder="Search employment status..."
+            [invalid]="isInvalid('status')"
+            (selectionChange)="clearFieldError('status')"
+          />
           @if (isInvalid('status')) { <small>{{ fieldError('status') }}</small> }
-        </label>
+        </div>
 
         <div class="form-field" [class.form-field--invalid]="isInvalid('group')">
-          <label for="group-search">Employee group <i>*</i></label>
-          <input id="group-search" type="search" [value]="groupSearch()" (input)="setGroupSearch($any($event.target).value)" placeholder="Search group..." autocomplete="off" />
-          <select formControlName="group" aria-label="Select employee group" (change)="clearFieldError('group')">
-            <option value="">Select group</option>
-            @for (group of filteredGroups(); track group) { <option [value]="group">{{ group }}</option> }
-          </select>
-          @if (filteredGroups().length === 0) { <small>No group matches your search.</small> }
+          <span>Employee group <i>*</i></span>
+          <app-searchable-dropdown
+            formControlName="group"
+            [options]="groups"
+            placeholder="Select group"
+            searchPlaceholder="Search departments..."
+            [invalid]="isInvalid('group')"
+            (selectionChange)="clearFieldError('group')"
+          />
           @if (isInvalid('group')) { <small>{{ fieldError('group') }}</small> }
         </div>
 
@@ -95,7 +101,7 @@
     }
 
     <div class="form-actions">
-      <p><i>*</i> Required fields</p>
+      <div></div>
       <div>
         <button class="cancel-button" type="button" (click)="cancel()">Cancel</button>
         <button class="save-button" type="submit" [disabled]="isSaving()">

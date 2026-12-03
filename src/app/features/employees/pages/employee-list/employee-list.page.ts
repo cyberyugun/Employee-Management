@@ -7,7 +7,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, ParamMap } from '@angular/router';
 
 import { EMPLOYEE_GROUPS } from '../../domain/reference-data/employee-groups.data';
 import { EMPLOYEE_STATUSES } from '../../domain/reference-data/employee-statuses.data';
@@ -15,8 +15,8 @@ import type { Employee } from '../../domain/models/employee.model';
 import { EmployeeService } from '../../application/employee.service';
 import { EmployeeTableComponent } from '../../components/employee-table/employee-table.component';
 import type { EmployeeSortKey, SortDirection } from '../../components/employee-table/employee-table.component';
-import { EmployeeFiltersComponent } from
-  '../../components/employee-filters/employee-filters.component';
+import { EmployeeFiltersComponent } from '../../components/employee-filters/employee-filters.component';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-employee-list-page',
@@ -122,7 +122,12 @@ export class EmployeeListPage implements OnInit {
   }
 
   ngOnInit(): void {
-    this.restoreFiltersFromUrl();
+    this.route.queryParamMap
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(params => {
+        this.restoreFiltersFromUrl(params);
+      });
+
     void this.loadEmployees();
   }
 
@@ -200,54 +205,102 @@ export class EmployeeListPage implements OnInit {
   navigateToAdd(): void {
     void this.router.navigate(['/employees/new'], {
       queryParams: this.navigationQueryParams(),
+      queryParamsHandling: 'merge',
     });
   }
 
   openDetail(employee: Employee): void {
-    void this.router.navigate(['/employees', employee.id], {
-      queryParams: this.navigationQueryParams(),
-    });
+    void this.router.navigate(
+      ['/employees', employee.id],
+      {
+        queryParams: this.navigationQueryParams(),
+        queryParamsHandling: 'merge',
+      },
+    );
   }
 
   showEditNotice(employee: Employee): void {
     this.showToast(
-      `Edit action selected for ${employee.firstName} ${employee.lastName}. Editing is a demonstration action in this assessment.`,
+      `Edit action selected for ${employee.firstName} ${employee.lastName}.`,
       'warning',
     );
   }
 
   requestDelete(employee: Employee): void {
     this.showToast(
-      `Delete action selected for ${employee.firstName} ${employee.lastName}. This is a demonstration action in the assessment.`,
+      `Delete action selected for ${employee.firstName} ${employee.lastName}.`,
       'danger',
     );
   }
 
-  private restoreFiltersFromUrl(): void {
-    const params = this.route.snapshot.queryParamMap;
-    this.nameFilter.set(params.get('name') ?? '');
-    this.emailFilter.set(params.get('email') ?? '');
-    this.groupFilter.set(params.get('group') ?? '');
-    this.statusFilter.set(params.get('status') ?? '');
+  private restoreFiltersFromUrl(
+    params: ParamMap,
+  ): void {
+    this.nameFilter.set(
+      params.get('name') ?? '',
+    );
 
-    const requestedSize = Number(params.get('pageSize'));
+    this.emailFilter.set(
+      params.get('email') ?? '',
+    );
+
+    const requestedGroup = (
+      params.get('group') ?? ''
+    ).trim().toLowerCase();
+
+    const matchedGroup = this.groups.find(
+      group => group.toLowerCase() === requestedGroup,
+    );
+
+    this.groupFilter.set(matchedGroup ?? '');
+
+    this.statusFilter.set(
+      params.get('status') ?? '',
+    );
+
+    const requestedSize = Number(
+      params.get('pageSize'),
+    );
+
     if ([10, 25, 50].includes(requestedSize)) {
       this.pageSize.set(requestedSize);
     }
 
-    const requestedPage = Number(params.get('page'));
-    if (Number.isInteger(requestedPage) && requestedPage > 0) {
+    const requestedPage = Number(
+      params.get('page'),
+    );
+
+    if (
+      Number.isInteger(requestedPage) &&
+      requestedPage > 0
+    ) {
       this.currentPage.set(requestedPage);
     }
 
     const allowedSortKeys: EmployeeSortKey[] = [
-      'firstName', 'username', 'email', 'group', 'status', 'basicSalary',
+      'firstName',
+      'username',
+      'email',
+      'group',
+      'status',
+      'basicSalary',
     ];
-    const requestedSort = params.get('sort') as EmployeeSortKey | null;
-    if (requestedSort && allowedSortKeys.includes(requestedSort)) {
+
+    const requestedSort =
+      params.get('sort') as EmployeeSortKey | null;
+
+    if (
+      requestedSort &&
+      allowedSortKeys.includes(requestedSort)
+    ) {
       this.sortKey.set(requestedSort);
     }
-    this.sortDirection.set(params.get('direction') === 'desc' ? 'desc' : 'asc');
+
+    this.sortDirection.set(
+      params.get('direction') === 'desc'
+        ? 'desc'
+        : 'asc',
+    );
   }
 
   private resetToFirstPageAndSync(): void {
@@ -272,6 +325,7 @@ export class EmployeeListPage implements OnInit {
     void this.router.navigate([], {
       relativeTo: this.route,
       queryParams: this.navigationQueryParams(),
+      queryParamsHandling: 'merge',
       replaceUrl: true,
     });
   }

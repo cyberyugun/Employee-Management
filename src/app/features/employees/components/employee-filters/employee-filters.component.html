@@ -4,7 +4,14 @@
       <span class="filter-panel__eyebrow">FIND EMPLOYEES</span>
       <h2>Search &amp; filter</h2>
     </div>
-    <button class="reset-button" type="button" (click)="resetFilters.emit()">Reset filters</button>
+
+    <button
+      class="reset-button"
+      type="button"
+      (click)="resetFilters.emit()"
+    >
+      Reset filters
+    </button>
   </div>
 
   <div class="filter-grid">
@@ -30,25 +37,34 @@
       />
     </label>
 
-    <label class="filter-field">
+    <div class="filter-field">
       <span>Department / group</span>
-      <select [value]="groupFilter" (change)="groupFilterChange.emit($any($event.target).value)">
-        <option value="">All groups</option>
-        @for (group of groups; track group) {
-          <option [value]="group">{{ group }}</option>
-        }
-      </select>
-    </label>
+      <app-searchable-dropdown
+        [options]="groups"
+        placeholder="All groups"
+        searchPlaceholder="Search departments..."
+        [allowClear]="true"
+        clearLabel="All groups"
+        [ngModel]="groupFilter"
+        (ngModelChange)="groupFilterChange.emit($event)"
+      />
+    </div>
 
-    <label class="filter-field">
+    <div class="filter-field">
       <span>Employment status</span>
-      <select [value]="statusFilter" (change)="statusFilterChange.emit($any($event.target).value)">
-        <option value="">All statuses</option>
-        @for (status of statuses; track status) {
-          <option [value]="status">{{ status }}</option>
-        }
-      </select>
-    </label>
+      <app-searchable-dropdown
+        [options]="statuses"
+        placeholder="All statuses"
+        searchPlaceholder="Search statuses..."
+        [allowClear]="true"
+        clearLabel="All statuses"
+        [ngModel]="statusFilter"
+        (ngModelChange)="statusFilterChange.emit($event)"
+      />
+    </div>
   </div>
-  <p class="filter-panel__hint">All selected filters are applied together (AND condition).</p>
+
+  <p class="filter-panel__hint">
+    All selected filters are applied together.
+  </p>
 </section>

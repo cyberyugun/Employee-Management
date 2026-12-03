@@ -1,16 +1,20 @@
 :host {
   display: block;
   min-height: 100vh;
+  min-height: 100dvh;
   color: #172033;
   font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 .app-shell {
   display: grid;
   grid-template-columns: 260px minmax(0, 1fr);
   min-height: 100vh;
+  min-height: 100dvh;
   background: #f7f8fc;
 }
 
@@ -19,8 +23,10 @@
   grid-template-rows: 82px minmax(0, 1fr) 48px;
   min-width: 0;
   min-height: 100vh;
+  min-height: 100dvh;
 }
 
+/* Top bar */
 .topbar {
   display: flex;
   align-items: center;
@@ -31,19 +37,76 @@
   border-bottom: 1px solid #e9edf3;
 }
 
-.topbar__heading { display: flex; flex-direction: column; gap: 4px; }
-.topbar__heading h1 { margin: 0; color: #172033; font-size: 18px; font-weight: 750; letter-spacing: -.4px; }
-.topbar__eyebrow { color: #8b95a7; font-size: 9px; font-weight: 750; letter-spacing: 1.2px; }
-.topbar__actions { display: flex; align-items: center; gap: 22px; }
-.user-profile { display: flex; align-items: center; gap: 11px; }
-.user-profile__avatar { display: grid; place-items: center; width: 39px; height: 39px; border-radius: 50%; background: #e8eaff; color: #4338ca; font-size: 12px; font-weight: 750; }
-.user-profile__details { display: flex; flex-direction: column; gap: 4px; }
-.user-profile__details strong { color: #202a3b; font-size: 12px; font-weight: 700; }
-.user-profile__details span { color: #8b95a7; font-size: 10px; }
+.topbar__heading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
 
+.topbar__heading h1 {
+  margin: 0;
+  color: #172033;
+  font-size: 18px;
+  font-weight: 750;
+  letter-spacing: -0.4px;
+}
+
+.topbar__eyebrow {
+  color: #8b95a7;
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 1.2px;
+}
+
+.topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+/* Authenticated user */
+.user-profile {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.user-profile__avatar {
+  display: grid;
+  place-items: center;
+  width: 39px;
+  height: 39px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #e8eaff;
+  color: #4338ca;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.user-profile__details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.user-profile__details strong {
+  color: #202a3b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.user-profile__details span {
+  color: #8b95a7;
+  font-size: 10px;
+}
+
+/* Sign out */
 .logout-button {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   min-height: 38px;
   padding: 0 13px;
@@ -55,39 +118,315 @@
   font-size: 11px;
   font-weight: 700;
   cursor: pointer;
-  transition: .18s ease;
+  transition: border-color 160ms ease, background 160ms ease, color 160ms ease;
 }
-.logout-button:hover { border-color: #fecaca; background: #fff5f5; color: #dc2626; }
-.logout-button:focus-visible, button:focus-visible { outline: 3px solid #c7d2fe; outline-offset: 2px; }
 
-.content { min-width: 0; padding: 30px 34px; }
-.content__inner { width: 100%; max-width: 1440px; margin: 0 auto; }
-.app-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 34px; border-top: 1px solid #e9edf3; background: #fff; color: #929bad; font-size: 10px; }
+.logout-button:hover {
+  border-color: #fecaca;
+  background: #fff5f5;
+  color: #dc2626;
+}
 
-.dialog-backdrop { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px; background: rgb(15 23 42 / 48%); backdrop-filter: blur(3px); }
-.confirmation-dialog { width: min(100%, 390px); padding: 28px; border: 1px solid #e8edf4; border-radius: 18px; background: #fff; box-shadow: 0 24px 80px rgb(15 23 42 / 22%); text-align: center; }
-.confirmation-dialog__icon { display: grid; place-items: center; width: 48px; height: 48px; margin: 0 auto 16px; border-radius: 15px; background: #fff7ed; color: #c2410c; font-size: 22px; }
-.confirmation-dialog h2 { margin: 0; color: #172033; font-size: 20px; }
-.confirmation-dialog p { margin: 10px 0 24px; color: #718096; font-size: 13px; line-height: 1.6; }
-.confirmation-dialog__actions { display: flex; justify-content: center; gap: 10px; }
-.cancel-button, .confirm-button { min-height: 40px; padding: 0 17px; border-radius: 9px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
-.cancel-button { border: 1px solid #dce3ed; background: #fff; color: #526075; }
-.confirm-button { border: 1px solid #dc2626; background: #dc2626; color: #fff; }
+.logout-button:focus-visible,
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid #c7d2fe;
+  outline-offset: 2px;
+}
 
+/* Main content */
+.content {
+  min-width: 0;
+  min-height: 0;
+  padding: 30px 34px;
+}
+
+.content__inner {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+/* Footer */
+.app-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 34px;
+  border-top: 1px solid #e9edf3;
+  background: #fff;
+  color: #929bad;
+  font-size: 10px;
+}
+
+/* Mobile navigation is hidden on desktop and tablet. */
+.mobile-bottom-nav {
+  display: none;
+}
+
+/* Logout confirmation */
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgb(15 23 42 / 48%);
+  backdrop-filter: blur(3px);
+}
+
+.confirmation-dialog {
+  width: min(100%, 390px);
+  padding: 28px;
+  border: 1px solid #e8edf4;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 24px 80px rgb(15 23 42 / 22%);
+  text-align: center;
+}
+
+.confirmation-dialog__icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 16px;
+  border-radius: 15px;
+  background: #fff7ed;
+  color: #c2410c;
+  font-size: 22px;
+}
+
+.confirmation-dialog h2 {
+  margin: 0;
+  color: #172033;
+  font-size: 20px;
+}
+
+.confirmation-dialog p {
+  margin: 10px 0 24px;
+  color: #718096;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.confirmation-dialog__actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.cancel-button,
+.confirm-button {
+  min-height: 40px;
+  padding: 0 17px;
+  border-radius: 9px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cancel-button {
+  border: 1px solid #dce3ed;
+  background: #fff;
+  color: #526075;
+}
+
+.confirm-button {
+  border: 1px solid #dc2626;
+  background: #dc2626;
+  color: #fff;
+}
+
+.cancel-button:hover {
+  background: #f8fafc;
+}
+
+.confirm-button:hover {
+  background: #b91c1c;
+}
+
+/* Tablet */
 @media (max-width: 900px) {
-  .app-shell { grid-template-columns: 220px minmax(0, 1fr); }
-  .topbar, .content, .app-footer { padding-left: 22px; padding-right: 22px; }
+  .app-shell {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+
+  .topbar,
+  .content,
+  .app-footer {
+    padding-right: 22px;
+    padding-left: 22px;
+  }
+
+  .topbar__actions {
+    gap: 14px;
+  }
 }
 
+/* Mobile */
 @media (max-width: 680px) {
-  .app-shell { grid-template-columns: minmax(0, 1fr); }
-  .app-main { min-height: calc(100vh - 125px); grid-template-rows: 72px minmax(0, 1fr) 42px; }
-  .topbar { padding: 0 16px; }
-  .topbar__heading h1 { font-size: 15px; }
-  .topbar__actions { gap: 10px; }
-  .user-profile__details { display: none; }
-  .logout-button { min-height: 36px; padding: 0 10px; }
-  .content { padding: 20px 14px; }
-  .app-footer { padding: 0 14px; font-size: 9px; }
-  .app-footer span:last-child { display: none; }
+  .app-shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .app-main {
+    grid-template-rows: 72px minmax(0, 1fr);
+    min-height: calc(100vh - 68px);
+    min-height: calc(100dvh - 68px);
+    margin-top: 68px;
+  }
+
+  .topbar {
+    min-height: 72px;
+    padding: 10px 16px;
+    gap: 8px;
+  }
+
+  .topbar__heading {
+    gap: 3px;
+  }
+
+  .topbar__heading h1 {
+    font-size: 15px;
+    letter-spacing: -0.3px;
+  }
+
+  .topbar__eyebrow {
+    font-size: 8px;
+  }
+
+  .topbar__actions {
+    gap: 9px;
+  }
+
+  .user-profile {
+    gap: 0;
+  }
+
+  .user-profile__avatar {
+    width: 34px;
+    height: 34px;
+    font-size: 11px;
+  }
+
+  .user-profile__details {
+    display: none;
+  }
+
+  .logout-button {
+    min-height: 35px;
+    padding: 0 9px;
+    gap: 5px;
+    font-size: 10px;
+  }
+
+  .content {
+    padding: 20px 14px calc(92px + env(safe-area-inset-bottom));
+  }
+
+  .app-footer {
+    display: none;
+  }
+
+  .mobile-bottom-nav {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 900;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
+    border-top: 1px solid #e9edf3;
+    background: rgb(255 255 255 / 96%);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 -5px 20px rgb(15 23 42 / 5%);
+  }
+
+  .mobile-bottom-nav__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-width: 0;
+    min-height: 50px;
+    padding: 6px;
+    border-radius: 12px;
+    color: #8490a3;
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 650;
+    transition: background 160ms ease, color 160ms ease;
+  }
+
+  .mobile-bottom-nav__item svg {
+    width: 21px;
+    height: 21px;
+    flex: 0 0 auto;
+  }
+
+  .mobile-bottom-nav__item--active {
+    background: #eef2ff;
+    color: #4338ca;
+  }
+
+  .mobile-bottom-nav__item:hover {
+    background: #f5f6ff;
+    color: #4338ca;
+  }
+
+  .dialog-backdrop {
+    padding: 16px;
+  }
+
+  .confirmation-dialog {
+    width: 100%;
+    max-width: 360px;
+    padding: 24px 20px;
+    border-radius: 16px;
+  }
+
+  .confirmation-dialog__actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cancel-button,
+  .confirm-button {
+    width: 100%;
+  }
+}
+
+/* Very narrow phones */
+@media (max-width: 360px) {
+  .topbar {
+    padding-right: 11px;
+    padding-left: 11px;
+  }
+
+  .topbar__heading h1 {
+    font-size: 14px;
+  }
+
+  .topbar__actions {
+    gap: 6px;
+  }
+
+  .logout-button {
+    padding: 0 7px;
+    font-size: 9px;
+  }
+
+  .content {
+    padding-right: 11px;
+    padding-left: 11px;
+  }
 }

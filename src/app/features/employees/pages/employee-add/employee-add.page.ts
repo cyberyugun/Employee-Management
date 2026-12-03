@@ -1,7 +1,6 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  computed,
   inject,
   signal,
 } from '@angular/core';
@@ -9,6 +8,8 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { EmployeeService } from '../../application/employee.service';
+import { SearchableDropdownComponent } from
+  '../../components/searchable-dropdown/searchable-dropdown.component';
 import { EmployeeValidationError } from '../../application/errors/employee-validation.error';
 import type { EmployeeField, EmployeeFieldErrors } from '../../application/errors/employee-validation.error';
 import { EMPLOYEE_GROUPS } from '../../domain/reference-data/employee-groups.data';
@@ -29,7 +30,7 @@ function getLocalDateTimeValue(date = new Date()): string {
 @Component({
   selector: 'app-employee-add-page',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, SearchableDropdownComponent],
   templateUrl: './employee-add.page.html',
   styleUrl: './employee-add.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -42,12 +43,6 @@ export class EmployeeAddPage {
 
   readonly groups = EMPLOYEE_GROUPS;
   readonly statuses = EMPLOYEE_STATUSES;
-  readonly groupSearch = signal('');
-  readonly filteredGroups = computed(() => {
-    const query = this.groupSearch().trim().toLowerCase();
-    return this.groups.filter(group => group.toLowerCase().includes(query));
-  });
-
   readonly isSaving = signal(false);
   readonly errorMessage = signal('');
   readonly fieldErrors = signal<EmployeeFieldErrors>({});
@@ -64,10 +59,6 @@ export class EmployeeAddPage {
     group: this.formBuilder.nonNullable.control<EmployeeGroup | ''>('', [Validators.required]),
     description: this.formBuilder.nonNullable.control('', [Validators.required]),
   });
-
-  setGroupSearch(value: string): void {
-    this.groupSearch.set(value);
-  }
 
   isInvalid(field: EmployeeField): boolean {
     const control = this.employeeForm.get(field);

@@ -6,17 +6,32 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { Router, RouterOutlet } from '@angular/router';
+
+import {
+  NavigationEnd,
+  Router,
+  RouterLink,
+  RouterOutlet,
+} from '@angular/router';
+
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { filter } from 'rxjs';
 
 import { AuthService } from '../../auth/auth.service';
 import { SidebarNavigationComponent } from
   './components/sidebar-navigation/sidebar-navigation.component';
+
+function normalizePath(url: string): string {
+  const path = url.split(/[?#]/, 1)[0];
+  return path.replace(/\/+$/, '') || '/';
+}
 
 @Component({
   selector: 'app-main-layout',
   standalone: true,
   imports: [
     RouterOutlet,
+    RouterLink,
     SidebarNavigationComponent,
   ],
   templateUrl: './main-layout.page.html',
@@ -29,14 +44,18 @@ export class MainLayoutPage {
 
   readonly currentUser = this.authService.currentUser;
   readonly isLogoutDialogOpen = signal(false);
+  readonly currentUrl = signal(this.router.url);
 
-  constructor() {
-    effect(() => {
-      if (this.currentUser() === null) {
-        void this.router.navigateByUrl('/login');
-      }
-    });
-  }
+  readonly isEmployeesNavigationActive = computed(() => {
+    const path = normalizePath(this.currentUrl());
+
+    return path === '/employees' ||
+      (path.startsWith('/employees/') && path !== '/employees/new');
+  });
+
+  readonly isAddEmployeeNavigationActive = computed(
+    () => normalizePath(this.currentUrl()) === '/employees/new',
+  );
 
   readonly userInitials = computed(() => {
     const displayName = this.currentUser()?.displayName.trim() ?? '';
@@ -53,6 +72,25 @@ export class MainLayoutPage {
       .join('')
       .toUpperCase();
   });
+
+  constructor() {
+    effect(() => {
+      if (this.currentUser() === null) {
+        void this.router.navigateByUrl('/login');
+      }
+    });
+
+    this.router.events
+      .pipe(
+        filter(
+          (event): event is NavigationEnd => event instanceof NavigationEnd,
+        ),
+        takeUntilDestroyed(),
+      )
+      .subscribe(event => {
+        this.currentUrl.set(event.urlAfterRedirects);
+      });
+  }
 
   requestLogout(): void {
     this.isLogoutDialogOpen.set(true);

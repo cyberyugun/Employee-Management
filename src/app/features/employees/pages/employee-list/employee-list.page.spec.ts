@@ -129,4 +129,121 @@ describe('EmployeeListPage', () => {
       }),
     );
   });
+
+  it('should preserve all filters, pagination and sorting when opening detail', async () => {
+    const fixture = TestBed.createComponent(EmployeeListPage);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const component = fixture.componentInstance;
+
+    component.nameFilter.set('Aditya');
+    component.emailFilter.set('company.test');
+    component.groupFilter.set(employees[0].group);
+    component.statusFilter.set(employees[0].status);
+    component.currentPage.set(2);
+    component.pageSize.set(25);
+    component.sortKey.set('email');
+    component.sortDirection.set('desc');
+
+    component.openDetail(employees[0]);
+
+    expect(router.navigate).toHaveBeenLastCalledWith(
+      ['/employees', employees[0].id],
+      expect.objectContaining({
+        queryParams: expect.objectContaining({
+          name: 'Aditya',
+          email: 'company.test',
+          group: employees[0].group,
+          status: employees[0].status,
+          page: 2,
+          pageSize: 25,
+          sort: 'email',
+          direction: 'desc',
+        }),
+      }),
+    );
+  });
+  
+  it('should display the selected group in the dropdown', async () => {
+    const fixture = TestBed.createComponent(EmployeeListPage);
+
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const component = fixture.componentInstance;
+
+    // Set selected group in parent Signal.
+    component.groupFilter.set('Engineering');
+
+    // Propagate the updated value to EmployeeFiltersComponent.
+    fixture.detectChanges();
+
+    // Wait for NgModel and ControlValueAccessor synchronization.
+    await fixture.whenStable();
+
+    // Render the synchronized selected value.
+    fixture.detectChanges();
+
+    const dropdown = fixture.nativeElement.querySelector(
+      'app-employee-filters app-searchable-dropdown .searchable-dropdown__trigger',
+    ) as HTMLButtonElement;
+
+    expect(dropdown).not.toBeNull();
+
+    expect(dropdown.textContent?.trim()).toContain('Engineering');
+  });
+
+  it('should update the group filter from the searchable dropdown', async () => {
+    const fixture = TestBed.createComponent(EmployeeListPage);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const dropdown = fixture.nativeElement.querySelector(
+      'app-employee-filters app-searchable-dropdown',
+    ) as HTMLElement;
+
+    const trigger = dropdown.querySelector(
+      '.searchable-dropdown__trigger',
+    ) as HTMLButtonElement;
+
+    trigger.click();
+    fixture.detectChanges();
+
+    const financeOption = Array.from(
+      dropdown.querySelectorAll('[role="option"]'),
+    ).find(option => option.textContent?.includes('Finance')) as HTMLButtonElement;
+
+    financeOption.click();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.groupFilter()).toBe('Finance');
+  });
+
+  it('should update the status filter from the searchable dropdown', async () => {
+    const fixture = TestBed.createComponent(EmployeeListPage);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const dropdown = fixture.nativeElement.querySelectorAll(
+      'app-employee-filters app-searchable-dropdown',
+    )[1] as HTMLElement;
+
+    const trigger = dropdown.querySelector(
+      '.searchable-dropdown__trigger',
+    ) as HTMLButtonElement;
+
+    trigger.click();
+    fixture.detectChanges();
+
+    const inactiveOption = Array.from(
+      dropdown.querySelectorAll('[role="option"]'),
+    ).find(option => option.textContent?.includes('Inactive')) as HTMLButtonElement;
+
+    inactiveOption.click();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.statusFilter()).toBe('Inactive');
+  });
+
 });

@@ -4,7 +4,7 @@
 .detail-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; }
 .back-link { display: inline-flex; align-items: center; gap: 7px; margin: 0 0 17px; padding: 0; border: 0; background: transparent; color: #64748b; font: inherit; font-size: 10px; font-weight: 700; cursor: pointer; }
 .back-link:hover { color: #4f46e5; }
-.page-eyebrow { color: #4f46e5; font-size: 9px; font-weight: 800; letter-spacing: 1.2px; }
+.page-eyebrow { display: block; color: #4f46e5; font-size: 9px; font-weight: 800; letter-spacing: 1.2px; }
 .detail-heading h1 { margin: 6px 0 0; color: #172033; font-size: 28px; font-weight: 800; letter-spacing: -.8px; }
 .detail-heading p { margin: 7px 0 0; color: #7b8799; font-size: 11px; }
 .ok-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 39px; padding: 0 18px; border: 1px solid #4f46e5; border-radius: 8px; background: #4f46e5; color: #fff; font: inherit; font-size: 10px; font-weight: 750; cursor: pointer; }
